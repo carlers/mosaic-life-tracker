@@ -29,17 +29,24 @@ describe('dormant root recovery formatting and plaintext ephemeral buffers',()=>
     expect(Array.from(await parseEmergencyRecoveryKey(printable))).toEqual(expected);
   });
   it('erases a decoded recovery secret if its checksum is wrong',async()=>{
-    const secret=generateIndependentRecoverySecret();
+    // Deliberately choose a base64url secret containing a '-' character.
+    // Splitting this printable format by '-' corrupts the wrong segment.
+    const secret=new Uint8Array(32);
+    secret[0]=0xf8;
     const printable=await formatEmergencyRecoveryKey(secret);
-    const parts=printable.split('-');
-    parts[2]=(parts[2][0]==='A'?'B':'A')+parts[2].slice(1);
+    expect(printable['mosaic1-'.length]).toBe('-');
+    // 'mosaic1-' + 43-character canonical key + '-' + 6-char checksum.
+    const checksumStart='mosaic1-'.length+43+1;
+    const corrupted=printable.slice(0,checksumStart)+
+      (printable[checksumStart]==='A'?'B':'A')+
+      printable.slice(checksumStart+1);
     const digest=crypto.subtle.digest.bind(crypto.subtle);
     let decoded:Uint8Array|undefined;
     vi.spyOn(crypto.subtle,'digest').mockImplementation(async(algorithm,data)=>{
       if(data instanceof Uint8Array&&data.length===32)decoded=data;
       return digest(algorithm,data);
     });
-    await expect(parseEmergencyRecoveryKey(parts.join('-'))).rejects.toThrow();
+    await expect(parseEmergencyRecoveryKey(corrupted)).rejects.toThrow();
     expect(decoded).toBeDefined();
     expect(decoded?Array.from(decoded):null).toEqual(Array(32).fill(0));
   });

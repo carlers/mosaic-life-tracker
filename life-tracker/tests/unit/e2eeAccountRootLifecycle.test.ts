@@ -130,6 +130,99 @@ describe('M1 account key lifecycle — NOT enabled for normal app sync', () => {
     expect(restored?.root).toEqual(session.root);
     expect(f.store.remember).toHaveBeenCalledTimes(1);
   });
+  it('rejects enrollment after MFA expires while remembering the key',async()=>{
+    const f=fixture(),p=await InitialRootEnrollment.prepare(owner);
+    await p.confirmSavedRecoveryKey(p.displayRecoveryKey);
+    let calls=0;
+    const gate:FullyAuthenticatedSessionGate={assertReady:vi.fn(async()=>{
+      if(++calls===3)throw Error('MFA expired during remembered root write');
+    })};
+    await expect(p.commit(gate,f.transport,f.store))
+      .rejects.toThrow('MFA expired');
+    expect(f.transport.create).toHaveBeenCalledOnce();
+    expect(f.store.remember).toHaveBeenCalledOnce();
+    expect(f.getRemote()?.generation).toBe(1);
+    // This cannot undo an existing local/remote write; it only denies a
+    // usable session when final trusted authorization was revoked.
+  });
+  it('rejects enrollment and remembered unlock when root changes on the final read',async()=>{
+    const f=fixture(),p=await InitialRootEnrollment.prepare(owner);
+    await p.confirmSavedRecoveryKey(p.displayRecoveryKey);
+    let reads=0;
+    const actualRead=f.transport.read;
+    vi.spyOn(f.transport,'read').mockImplementation(async scope=>{
+      const row=await actualRead(scope);
+      if(++reads===2&&row)return {...row,generation:2};
+      return row;
+    });
+    await expect(p.commit(f.gate,f.transport,f.store))
+      .rejects.toThrow('not ready');
+    expect(f.store.remember).toHaveBeenCalledOnce();
+    vi.mocked(f.transport.read).mockRestore();
+    const session=await p.commit(f.gate,f.transport,f.store);
+    expect(session.generation).toBe(1);
+    const current=f.getRemote()!;
+    vi.spyOn(f.transport,'read')
+      .mockResolvedValueOnce(current)
+      .mockResolvedValueOnce({...current,generation:2});
+    await expect(unlockRememberedAccountRoot(owner,f.gate,
+      f.transport,f.store)).rejects.toThrow('not ready');
+    expect(f.store.remember).toHaveBeenCalledTimes(2);
+  });
+  it('refuses recovery-key replacement after its asynchronous cryptography expires MFA',async()=>{
+    const f=fixture(),p=await InitialRootEnrollment.prepare(owner);
+    await p.confirmSavedRecoveryKey(p.displayRecoveryKey);
+    const session=await p.commit(f.gate,f.transport,null);
+    let checks=0;
+    const gate:FullyAuthenticatedSessionGate={assertReady:vi.fn(async()=>{
+      if(++checks===2)throw Error('MFA expired after recovery key wrap');
+    })};
+    await expect(RecoveryKeyReplacement.prepare(owner,session,gate,f.transport))
+      .rejects.toThrow('MFA expired');
+  });
+  it('refuses a second root change observed after recovery-key replacement commit',async()=>{
+    const f=fixture(),p=await InitialRootEnrollment.prepare(owner);
+    await p.confirmSavedRecoveryKey(p.displayRecoveryKey);
+    const session=await p.commit(f.gate,f.transport,null);
+    const renewal=await RecoveryKeyReplacement.prepare(owner,session,f.gate,f.transport);
+    await renewal.confirmSavedRecoveryKey(renewal.displayRecoveryKey);
+    const actualRead=f.transport.read;
+    let readsAfterCommit=0;
+    vi.spyOn(f.transport,'read').mockImplementation(async scope=>{
+      const row=await actualRead(scope);
+      if(row?.generation===2&&++readsAfterCommit===2)
+        return {...row,generation:3};
+      return row;
+    });
+    await expect(renewal.commit(f.gate,f.transport)).rejects.toThrow('not ready');
+    expect(f.getRemote()?.generation).toBe(2);
+  });
+  it('rejects malformed or plaintext-extended remote root envelopes during remembered unlock',async()=>{
+    const f=fixture(),p=await InitialRootEnrollment.prepare(owner);
+    await p.confirmSavedRecoveryKey(p.displayRecoveryKey);
+    const session=await p.commit(f.gate,f.transport,f.store);
+    const current=f.getRemote()!;
+    const invalid=[
+      {...current.envelope,iv:'bad'},
+      {...current.envelope,ct:'AA'},
+      {...current.envelope,iv:current.envelope.iv+'='},
+      {...current.envelope,v:2},
+      {...current.envelope,alg:'AES-CBC'},
+      {...current.envelope,plaintextRoot:'LEAKED'},
+    ];
+    for(const envelope of invalid){
+      const spy=vi.spyOn(f.transport,'read').mockResolvedValueOnce({
+        generation:session.generation,
+        envelope:envelope as typeof current.envelope,
+      });
+      await expect(unlockRememberedAccountRoot(owner,
+        f.gate,f.transport,f.store)).rejects.toThrow();
+      spy.mockRestore();
+    }
+    expect(f.store.remember).toHaveBeenCalledTimes(1);
+    expect((await unlockRememberedAccountRoot(owner,
+      f.gate,f.transport,f.store))?.root).toEqual(session.root);
+  });
   it('requires independently saved and verified new key before CAS replacement', async () => {
     const f=fixture(), setup=await InitialRootEnrollment.prepare(owner);
     await setup.confirmSavedRecoveryKey(setup.displayRecoveryKey);
@@ -180,8 +273,14 @@ describe('M1 root lifecycle async identity/epoch snapshot regression', () => {
     const changingOwner = { ...owner };
     const changingSession = { ...session, root: session.root.slice() };
     let release: (() => void) | undefined;
+    let verified = 0;
     const pausedGate: FullyAuthenticatedSessionGate = {
-      assertReady: vi.fn(() => new Promise<void>(resolve => { release = resolve; })),
+      // Only hold the initial asynchronous check. The source now
+      // revalidates MFA after wrapping and final remote readback too.
+      assertReady: vi.fn(async () => {
+        if (++verified === 1) await new Promise<void>(
+          resolve => { release = resolve; });
+      }),
     };
     const pending = RecoveryKeyReplacement.prepare(
       changingOwner, changingSession, pausedGate, f.transport);
