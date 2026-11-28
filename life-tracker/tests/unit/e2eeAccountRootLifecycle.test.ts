@@ -247,8 +247,14 @@ describe('M1 root lifecycle async identity/epoch snapshot regression', () => {
     const changingOwner = { ...owner };
     const changingSession = { ...session, root: session.root.slice() };
     let release: (() => void) | undefined;
+    let verified = 0;
     const pausedGate: FullyAuthenticatedSessionGate = {
-      assertReady: vi.fn(() => new Promise<void>(resolve => { release = resolve; })),
+      // Only hold the initial asynchronous check. The source now
+      // revalidates MFA after wrapping and final remote readback too.
+      assertReady: vi.fn(async () => {
+        if (++verified === 1) await new Promise<void>(
+          resolve => { release = resolve; });
+      }),
     };
     const pending = RecoveryKeyReplacement.prepare(
       changingOwner, changingSession, pausedGate, f.transport);
