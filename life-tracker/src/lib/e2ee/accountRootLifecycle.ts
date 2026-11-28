@@ -85,6 +85,15 @@ function sameEnvelope(a: RootEnvelope, b: RootEnvelope): boolean {
   return a.v === b.v && a.alg === b.alg && a.kid === b.kid &&
     a.iv === b.iv && a.ct === b.ct;
 }
+/** Recheck observed remote authority after an awaited local/session operation.
+ * Two reads are NOT an atomic snapshot or a server authorization receipt. */
+async function assertSameRemoteRoot(
+  transport: AtomicRootTransport, owner: Owner, reference: RootGeneration,
+): Promise<void> {
+  const current = snapshotRemote(await transport.read(owner));
+  if (current.generation !== reference.generation ||
+      !sameEnvelope(current.envelope, reference.envelope)) unavailable();
+}
 function sameKey(a: Bytes, b: Bytes): boolean {
   if (a.length !== 32 || b.length !== 32) return false;
   let difference = 0;
@@ -179,6 +188,13 @@ export class InitialRootEnrollment {
         temporary.fill(0);
       }
     }
+    // The local IndexedDB write can await while MFA expires or another
+    // device rotates the server root. Never return a usable session based
+    // only on the earlier pre-remember checks. A failed final check cannot
+    // roll back an already accepted remote create or local remembered root.
+    await gate.assertReady(this.#owner);
+    await assertSameRemoteRoot(transport, this.#owner, row);
+    await gate.assertReady(this.#owner);
     return { root: this.#root.slice(), keyId: row.envelope.kid, generation: row.generation };
   }
 }
@@ -214,6 +230,11 @@ export async function recoverAccountRoot(
       }
     }
     await gate.assertReady(scope);
+    // Detect a new root epoch that appeared while the local remembered key
+    // was being committed. The already written local vault is NOT an ACK;
+    // the rejected transient root must still be erased.
+    await assertSameRemoteRoot(transport, scope, row);
+    await gate.assertReady(scope);
     handedOff = true;
     return { root, keyId: row.envelope.kid, generation: row.generation };
   } finally {
@@ -247,6 +268,8 @@ export async function unlockRememberedAccountRoot(
     // Never silently rewrite the remembered epoch on an unverified read.
     if (remote.envelope.kid !== remembered.keyId ||
         remote.generation !== remembered.generation) unavailable();
+    await gate.assertReady(scope);
+    await assertSameRemoteRoot(transport, scope, remote);
     await gate.assertReady(scope);
     handedOff = true;
     return { root: remembered.root, keyId: remembered.keyId,
@@ -296,6 +319,11 @@ export class RecoveryKeyReplacement {
         const envelope = await wrapRootForRecovery(
           pinned.root, secret, scope, pinned.keyId);
         const formatted = await formatEmergencyRecoveryKey(secret);
+        // Wrapping and formatting await WebCrypto. Never return a prepared
+        // recovery-key replacement after an expired session or changed epoch.
+        await gate.assertReady(scope);
+        await assertSameRemoteRoot(transport, scope, current);
+        await gate.assertReady(scope);
         return new RecoveryKeyReplacement(scope, pinned.root, current, envelope, formatted);
       } finally {
         secret.fill(0);
@@ -335,6 +363,8 @@ export class RecoveryKeyReplacement {
     await gate.assertReady(this.#owner);
     if (readback.generation !== this.#old.generation + 1 ||
         !sameEnvelope(readback.envelope, this.#envelope)) unavailable();
+    await assertSameRemoteRoot(remote, this.#owner, readback);
+    await gate.assertReady(this.#owner);
     return { root: this.#root.slice(), keyId: this.#envelope.kid, generation: readback.generation };
   }
 }

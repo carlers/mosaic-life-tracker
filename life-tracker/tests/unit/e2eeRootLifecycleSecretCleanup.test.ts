@@ -71,6 +71,25 @@ describe('dormant root lifecycle drops copies only when no session is returned',
     expect(recovered.root).toEqual(f.session.root);
     expect(new Uint8Array(buffers[0])).toEqual(f.session.root);
   });
+  it('erases recovery plaintext root when server changes after the local vault write',async()=>{
+    const f=await enrolled();
+    const decrypted=interceptDecryptedBuffers();
+    const store:RememberedRootStore={
+      unlock:async()=>null,
+      remember:vi.fn(async()=>{
+        const prior=f.current()!;
+        await f.transport.replace(owner,prior,{
+          ...prior.envelope,ct:prior.envelope.ct+'X',
+        });
+      }),
+    };
+    await expect(recoverAccountRoot(
+      owner,f.prepared.displayRecoveryKey,f.gate,f.transport,store))
+      .rejects.toThrow('not ready');
+    expect(store.remember).toHaveBeenCalledOnce();
+    expect(decrypted).toHaveLength(1);
+    expect(Array.from(new Uint8Array(decrypted[0]))).toEqual(Array(32).fill(0));
+  });
   it('erases remembered root copy when the server rejects its epoch',async()=>{
     const root=generateAccountRoot(),original=Array.from(root);
     let savedCopy:Uint8Array|undefined;
