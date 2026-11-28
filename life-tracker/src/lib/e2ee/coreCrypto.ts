@@ -99,6 +99,11 @@ function rootEnvelope(v: unknown): asserts v is RootEnvelope {
   if (v.v !== 1 || v.alg !== 'A256GCM') invalid();
   randomId(v.kid, 'k'); unb64(v.iv, 12); unb64(v.ct, 48);
 }
+/** Validate remote wrapped roots without a device or recovery key.
+ * Shape/canonical encoding is necessary, not proof of owner authorization. */
+export function assertCanonicalRootEnvelope(value: unknown): asserts value is RootEnvelope {
+  rootEnvelope(value);
+}
 function textPayload(p: unknown): asserts p is DiaryText {
   exact(p, ['content', 'emoji']);
   if (typeof p.content !== 'string' || typeof p.emoji !== 'string' ||

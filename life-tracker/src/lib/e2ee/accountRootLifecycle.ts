@@ -13,7 +13,7 @@ import {
   type Bytes, type Owner, type RootEnvelope,
   generateAccountRoot, generateIndependentRecoverySecret, generateKeyId,
   formatEmergencyRecoveryKey, parseEmergencyRecoveryKey,
-  wrapRootForRecovery, unwrapRootFromRecovery,
+  wrapRootForRecovery, unwrapRootFromRecovery, assertCanonicalRootEnvelope,
 } from './coreCrypto';
 
 export type RootGeneration = Readonly<{
@@ -78,8 +78,13 @@ function snapshotSession(owner: Owner, session: CryptoSession): CryptoSession {
 }
 
 function validateRemote(row: RootGeneration | null): asserts row is RootGeneration {
-  if (!row || !Number.isSafeInteger(row.generation) || row.generation < 1 ||
-      !row.envelope || !KEY_PATTERN.test(row.envelope.kid)) unavailable();
+  if (!row || !Number.isSafeInteger(row.generation) || row.generation < 1)
+    unavailable();
+  // A matching key ID/generation cannot legitimize a malformed remote
+  // recovery wrapper, noncanonical nonce/ciphertext or unknown plaintext
+  // metadata. The WebCrypto codec already owns the strict envelope rules.
+  try { assertCanonicalRootEnvelope(row.envelope); }
+  catch { unavailable(); }
 }
 function sameEnvelope(a: RootEnvelope, b: RootEnvelope): boolean {
   return a.v === b.v && a.alg === b.alg && a.kid === b.kid &&

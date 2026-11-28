@@ -197,6 +197,32 @@ describe('M1 account key lifecycle — NOT enabled for normal app sync', () => {
     await expect(renewal.commit(f.gate,f.transport)).rejects.toThrow('not ready');
     expect(f.getRemote()?.generation).toBe(2);
   });
+  it('rejects malformed or plaintext-extended remote root envelopes during remembered unlock',async()=>{
+    const f=fixture(),p=await InitialRootEnrollment.prepare(owner);
+    await p.confirmSavedRecoveryKey(p.displayRecoveryKey);
+    const session=await p.commit(f.gate,f.transport,f.store);
+    const current=f.getRemote()!;
+    const invalid=[
+      {...current.envelope,iv:'bad'},
+      {...current.envelope,ct:'AA'},
+      {...current.envelope,iv:current.envelope.iv+'='},
+      {...current.envelope,v:2},
+      {...current.envelope,alg:'AES-CBC'},
+      {...current.envelope,plaintextRoot:'LEAKED'},
+    ];
+    for(const envelope of invalid){
+      const spy=vi.spyOn(f.transport,'read').mockResolvedValueOnce({
+        generation:session.generation,
+        envelope:envelope as typeof current.envelope,
+      });
+      await expect(unlockRememberedAccountRoot(owner,
+        f.gate,f.transport,f.store)).rejects.toThrow();
+      spy.mockRestore();
+    }
+    expect(f.store.remember).toHaveBeenCalledTimes(1);
+    expect((await unlockRememberedAccountRoot(owner,
+      f.gate,f.transport,f.store))?.root).toEqual(session.root);
+  });
   it('requires independently saved and verified new key before CAS replacement', async () => {
     const f=fixture(), setup=await InitialRootEnrollment.prepare(owner);
     await setup.confirmSavedRecoveryKey(setup.displayRecoveryKey);
