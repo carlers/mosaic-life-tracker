@@ -3,7 +3,8 @@
  * IndexedDB migration intents against a prospective owner-v2 scan port.
  *
  * No Appwrite SDK, HTTP, storage mutation, queue ACK, migration completion or
- * claim of transaction-consistent snapshot. Each scan is independently
+ * claim of transaction-consistent snapshot. All eight known private domains
+ * are checked, including those with zero local intents, but every scan is independently
  * authenticated in memory; new/changed rows behind the opaque cursor may
  * escape both passes under concurrent writes. A real server-serialized owner
  * migration fence and consistent changefeed are mandatory before cutover.
@@ -94,14 +95,15 @@ export async function rehearsePersistedOwnerV2TwoPassParity(
       if(byRow.has(plan.rowId))blocked();
       byRow.set(plan.rowId,plan);
     }
-    // Only select collections with authenticated pending local intents. This
-    // says nothing about unrelated remote rows or an entire account corpus.
+    // Scan all eight supported private domains, including those absent from
+    // the local queue. Any remote-only row is unexpected and aborts parity.
+    // This still cannot prove a consistent account-wide snapshot.
     let pages=0;
     const firstPass=new Map<string,string>();
     for(let pass=0;pass<2;pass++){
       for(const collection of OWNER_V2_COLLECTIONS){
-        const expected=groups.get(collection);
-        if(!expected)continue;
+        const expected=groups.get(collection)??
+          new Map<string,PreparedV1ToV2>();
         const seen=new Set<string>();
         let cursor:string|null=null,exhausted=false;
         for(let calls=0;calls<=expected.size;calls++){
@@ -153,7 +155,8 @@ export async function rehearsePersistedOwnerV2TwoPassParity(
     await gate.assertReady(scope);
     return Object.freeze({
       status:'two-pass-original-ciphertext-observed-not-acknowledged',
-      rows:saved.length,collections:groups.size,pages,complete:false,
+      rows:saved.length,collections:OWNER_V2_COLLECTIONS.length,
+      pages,complete:false,
     });
   }catch{return blocked();}
   finally{key.fill(0);}

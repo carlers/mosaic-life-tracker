@@ -144,7 +144,7 @@ test('synthetic Function-shaped port verifies exact saved task+diary ciphertext 
     const parityObserved=parity.status===
       'two-pass-original-ciphertext-observed-not-acknowledged'&&
       parity.complete===false&&parity.rows===2&&
-      parity.collections===2&&parity.pages===8&&scanCalls===8;
+      parity.collections===8&&parity.pages===20&&scanCalls===20;
     const cannotProve=async adapter=>
       rehearsePersistedOwnerV2TwoPassParity(
         root,owner,keyId,1,1,{scan:adapter},gate)
@@ -177,8 +177,20 @@ test('synthetic Function-shaped port verifies exact saved task+diary ciphertext 
     const changedSecondPass=await cannotProve(async request=>{
       const response=await scan(request);
       secondPassCall++;
-      if(secondPassCall>4&&response.body.rows.length)
+      if(secondPassCall>10&&response.body.rows.length)
         response.body.rows[0].serverUpdatedAt='2026-11-28T07:01:00.000Z';
+      return response;
+    });
+    const unexpectedEmptyDomain=await cannotProve(async request=>{
+      const response=await scan(request);
+      if(request.collection==='categories')return {
+        status:200,body:{ok:true,rows:[{
+          rowId:'p_'+'f'.repeat(32),
+          record:structuredClone(firstPlan.record),
+          opId:'o_'+'f'.repeat(32),keyGeneration:1,
+          serverUpdatedAt:'2026-11-28T07:00:00.000Z',
+        }],nextCursor:'p_'+'f'.repeat(32),complete:false},
+      };
       return response;
     });
     const wrongScanRoot=await rehearsePersistedOwnerV2TwoPassParity(
@@ -188,7 +200,8 @@ test('synthetic Function-shaped port verifies exact saved task+diary ciphertext 
       root,owner,keyId,2,1,{scan},gate)
       .then(()=>false,()=>true);
     const deniedParity=[missingRemote,foreignCiphertext,changedCiphertext,
-      changedOp,changedSecondPass,wrongScanRoot,wrongScanEpoch]
+      changedOp,changedSecondPass,unexpectedEmptyDomain,
+      wrongScanRoot,wrongScanEpoch]
       .every(Boolean);
     const final=await listV2OwnerMigrationIntents(root,owner);
     return {

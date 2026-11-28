@@ -4,7 +4,7 @@ import {
   generateOperationId,deriveMigratedOwnerRowId,
 } from '../../src/lib/e2ee/coreCrypto';
 import {
-  SCRATCH_OWNER_V2_PROJECT,V2_OWNER_DOMAIN,
+  SCRATCH_OWNER_V2_PROJECT,V2_OWNER_DOMAIN,OWNER_V2_COLLECTIONS,
   sealV2PrivateOwnerDocument,
 } from '../../src/lib/e2ee/ownerPrivateV2Contract';
 import type {PreparedV1ToV2} from '../../src/lib/e2ee/ownerV1ToV2MigrationPlan';
@@ -76,16 +76,59 @@ describe('dormant two-pass preserved owner-v2 scan parity is NEVER migration ACK
     const result=await f.rehearse();
     expect(result).toEqual({
       status:'two-pass-original-ciphertext-observed-not-acknowledged',
-      rows:2,collections:2,pages:8,complete:false,
+      rows:2,collections:8,pages:20,complete:false,
     });
-    expect(f.scan).toHaveBeenCalledTimes(8);
-    expect(f.requests.map(x=>x.operation)).toEqual(Array(8).fill('scan'));
+    expect(f.scan).toHaveBeenCalledTimes(20);
+    expect(f.requests.map(x=>x.operation)).toEqual(Array(20).fill('scan'));
+    expect(new Set(f.requests.map(x=>x.collection))).toEqual(
+      new Set(OWNER_V2_COLLECTIONS));
+    for(const collection of OWNER_V2_COLLECTIONS)
+      expect(f.requests.filter(x=>x.collection===collection).length)
+        .toBe(collection==='tasks'||collection==='diary'?4:2);
     expect(f.requests.every(x=>x.expectedGeneration===1&&
       x.expectedKeyId===f.keyId&&x.limit===1)).toBe(true);
     const wire=JSON.stringify(f.requests);
     expect(wire).not.toContain('DO NOT LEAK');
     expect(readIntents).toHaveBeenCalledTimes(2);
     expect(f.gate.assertReady).toHaveBeenCalled();
+  });
+  it('rejects a real encrypted remote-only row in a domain with no local intents',async()=>{
+    const f=await fixture();
+    const document={
+      id:'unexpected_remote_category',userId:owner.ownerId,isDeleted:false,
+      name:'PRIVATE UNEXPECTED CATEGORY',visibility:'private',updatedAt:stamp,
+    };
+    const rowId=await deriveMigratedOwnerRowId(
+      f.root,owner,V2_OWNER_DOMAIN.categories,document.id);
+    const record=await sealV2PrivateOwnerDocument(f.root,owner,{
+      ...owner,rowId,keyId:f.keyId,
+      payloadDomain:V2_OWNER_DOMAIN.categories,revision:generateRevision(),
+    },'categories',document);
+    const original=f.scan.getMockImplementation()!;
+    f.scan.mockImplementation(async(request:OwnerV2ScanRequest)=>{
+      if(request.collection==='categories')return {
+        status:200,body:{ok:true,complete:false,nextCursor:rowId,
+          rows:[{rowId,record,opId:generateOperationId(),
+            keyGeneration:1,serverUpdatedAt:stamp}],
+        },
+      };
+      return original(request);
+    });
+    await expect(f.rehearse()).rejects.toThrow('original local intents retained');
+    expect(f.scan.mock.calls.some(([req])=>req.collection==='categories'))
+      .toBe(true);
+    expect(readIntents).toHaveBeenCalledTimes(1);
+  });
+  it('refuses an empty remote domain when it improperly supplies a cursor',async()=>{
+    const f=await fixture();
+    const original=f.scan.getMockImplementation()!;
+    f.scan.mockImplementation(async(request:OwnerV2ScanRequest)=>{
+      const response=await original(request);
+      if(request.collection==='categories')
+        response.body.nextCursor='p_'+'f'.repeat(32);
+      return response;
+    });
+    await expect(f.rehearse()).rejects.toThrow('original local intents retained');
   });
   it('rejects missing row, operation mismatch and syntactically valid changed ciphertext',async()=>{
     for(const kind of ['missing','operation','ciphertext'] as const){
@@ -118,7 +161,7 @@ describe('dormant two-pass preserved owner-v2 scan parity is NEVER migration ACK
     f.scan.mockImplementation(async(request:OwnerV2ScanRequest)=>{
       const result=await original(request);
       calls++;
-      if(calls>4&&result.body.rows.length)
+      if(calls>10&&result.body.rows.length)
         result.body.rows[0]!.serverUpdatedAt='2026-11-28T08:01:00.000Z';
       return result;
     });
