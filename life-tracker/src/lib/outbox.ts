@@ -118,7 +118,13 @@ export function createPersistentOutbox<
         const legacyEntry = parseEntry(element);
         if (!legacyEntry) return;
         const key = entryKey(legacyEntry.userId, legacyEntry.id);
-        const current = parseStored(localStorage.getItem(key));
+        const rawCurrent = localStorage.getItem(key);
+        const current = parseStored(rawCurrent);
+        // An unknown/corrupt per-entry record is not an empty slot. Keep
+        // both that original byte string and the legacy queue intact for
+        // explicit recovery instead of destroying either during migration.
+        if (rawCurrent !== null && (!current ||
+            entryKey(current.userId, current.id) !== key)) return;
         if (
           !current ||
           current.enqueuedAt.localeCompare(legacyEntry.enqueuedAt) < 0

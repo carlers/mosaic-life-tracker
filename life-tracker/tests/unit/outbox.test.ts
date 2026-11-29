@@ -493,6 +493,47 @@ describe('outbox — fail-closed local storage', () => {
     expect(localStorageMock.getItem(key)).toBe('{unknown_version}');
   });
 
+  it('does not overwrite an unknown existing entry during legacy array migration', () => {
+    const { outbox, send } = makeOutbox();
+    const existingKey = 'test_outbox:entry:user_A:old';
+    const original = '{unknown-version:3}';
+    const legacy = JSON.stringify([{
+      id: 'old', userId: 'user_A', action: 'test',
+      payload: { n: 1 }, attempts: 0,
+      enqueuedAt: '2026-11-29T00:00:00.000Z',
+    }]);
+    localStorageMock.setItem(existingKey, original);
+    localStorageMock.setItem('test_outbox', legacy);
+    expect(outbox.size('user_A')).toBe(0);
+    expect(localStorageMock.getItem(existingKey)).toBe(original);
+    expect(localStorageMock.getItem('test_outbox')).toBe(legacy);
+    expect(send).not.toHaveBeenCalled();
+    // Repeated inspection must preserve the same unknown bytes.
+    expect(outbox.size('user_A')).toBe(0);
+    expect(localStorageMock.getItem(existingKey)).toBe(original);
+    expect(localStorageMock.getItem('test_outbox')).toBe(legacy);
+  });
+
+  it('does not migrate when a stored key contains a conflicting owner or id', () => {
+    const { outbox } = makeOutbox();
+    const key = 'test_outbox:entry:user_A:old';
+    const forged = JSON.stringify({
+      id: 'old', userId: 'user_B', action: 'test',
+      payload: { n: 0 }, attempts: 0,
+      enqueuedAt: '2026-11-27T00:00:00.000Z',
+    });
+    const legacy = JSON.stringify([{
+      id: 'old', userId: 'user_A', action: 'test',
+      payload: { n: 1 }, attempts: 0,
+      enqueuedAt: '2026-11-29T00:00:00.000Z',
+    }]);
+    localStorageMock.setItem(key, forged);
+    localStorageMock.setItem('test_outbox', legacy);
+    expect(outbox.size('user_A')).toBe(0);
+    expect(localStorageMock.getItem(key)).toBe(forged);
+    expect(localStorageMock.getItem('test_outbox')).toBe(legacy);
+  });
+
   it('does not remove a legacy array if any entry is malformed or migration cannot persist', () => {
     const {outbox} = makeOutbox();
     const valid = {id:'old',userId:'user_A',action:'test',payload:{n:1},
