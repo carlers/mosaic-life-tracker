@@ -5256,6 +5256,18 @@
       "title": "chore(#2682): read-only GitHub Projects drift audit",
       "notes": "- Task focused and Quality Gate succeeded; no application, Appwrite or protected-branch promotion. Refs #2682",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/197aaf5d64fe4f217e9a278148c72b989c47edbd"
+    },
+    {
+      "id": "preview:b81f83c4e92c5e35609f2b58f54a284a13a9d222",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "fix/2679-diary-desktop-scroll-v01560-20261129",
+      "sha": "b81f83c4e92c5e35609f2b58f54a284a13a9d222",
+      "lineageId": "b81f83c4e92c5e35609f2b58f54a284a13a9d222",
+      "recordedAt": "2026-11-29T13:42:08.226Z",
+      "title": "fix(#2684): v0.156.1 — Mobile Diary Back: Discard left, Save right",
+      "notes": "- Open a Save/Discard prompt when unsaved mobile Diary editing exits via Back or Close; tapping outside or swiping down that prompt cancels it without losing the draft.\n- Consume mobile Back using the existing transient sheet callback to retain the underlying browser-history guard after cancel.\n- Reuse the existing async Diary save logic; show failures in the prompt and prevent duplicate/empty saves.\n- Preserve desktop Cancel/Discard, existing Diary parent backdrop autosave, v0.156.0 desktop scrolling fix and all unrelated confirmation callers.\n- Verify with DOM and real-browser navigation/regression tests, v0.156.1 release notes.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/b81f83c4e92c5e35609f2b58f54a284a13a9d222"
     }
   ]
 }
