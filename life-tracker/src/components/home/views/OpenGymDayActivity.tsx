@@ -13,7 +13,6 @@ export default function OpenGymDayActivity({date,currentUserId}:{date:string;cur
   useEffect(()=>{
     if(!allowed)return;
     let active=true;
-    setStatus({mode:'loading',items:[]});
     getOpenGymDay(date).then(page=>{
       if(active)setStatus({mode:page.items.length?'ready':'empty',items:page.items});
     }).catch(error=>{
@@ -28,7 +27,7 @@ export default function OpenGymDayActivity({date,currentUserId}:{date:string;cur
   if(status.mode==='error')return <section aria-label="OpenGym workouts" className="my-3 rounded-2xl border border-white/10 px-3 py-2">
     <div className="flex items-center justify-between gap-2 text-sm">
       <span className="text-muted-foreground">{status.message}</span>
-      <button type="button" onClick={()=>setRevision(v=>v+1)}
+      <button type="button" onClick={()=>{setStatus({mode:'loading',items:[]});setRevision(v=>v+1);}}
         aria-label="Retry OpenGym workouts" className="rounded-lg px-2 py-1">Retry</button>
     </div>
   </section>;
