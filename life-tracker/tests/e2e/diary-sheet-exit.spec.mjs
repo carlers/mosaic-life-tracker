@@ -284,6 +284,47 @@ for (const mode of ['todo', 'diary']) {
 test.describe('Diary editor width within the sheet', () => {
   test.use({ isMobile: false, hasTouch: false, viewport: { width: 1440, height: 900 } });
 
+  test('Typing in a long desktop Diary entry preserves its manually chosen scroll position', async ({ page }) => {
+    await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryWidthProbe=1`);
+    const editor = page.getByRole('textbox', { name: 'Diary text' });
+    const writingPage = page.getByTestId('diary-writing-page');
+    const longText = Array.from({ length: 60 }, (_, i) =>
+      `Paragraph ${i}: a detailed diary note that wraps across the width of the desktop editor.`
+    ).join('\n\n');
+    await editor.fill(longText);
+    await expect.poll(() => writingPage.evaluate(el => el.scrollHeight - el.clientHeight))
+      .toBeGreaterThan(800);
+
+    const middle = longText.indexOf('Paragraph 30') + 'Paragraph 30'.length;
+    await editor.evaluate((input, index) => {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(index, index);
+    }, middle);
+    await writingPage.evaluate(el => {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    });
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const before = await writingPage.evaluate(el => el.scrollTop);
+
+    await page.keyboard.insertText('X');
+    await expect(editor).toHaveValue(longText.slice(0, middle) + 'X' + longText.slice(middle));
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(Math.abs((await writingPage.evaluate(el => el.scrollTop)) - before))
+      .toBeLessThanOrEqual(2);
+
+    await page.keyboard.press('Backspace');
+    await expect(editor).toHaveValue(longText);
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(Math.abs((await writingPage.evaluate(el => el.scrollTop)) - before))
+      .toBeLessThanOrEqual(2);
+
+    await writingPage.evaluate(el => { el.scrollTop += 100; });
+    expect(await writingPage.evaluate(el => el.scrollTop)).toBeGreaterThan(before + 70);
+  });
+
   test('Fill sheet expands the real textbox and preserves global BottomSheet width', async ({ page }) => {
     await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryWidthProbe=1`);
     const sheet = page.getByRole('dialog');
