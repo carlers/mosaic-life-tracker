@@ -139,3 +139,131 @@ viewing time, while malformed/offset-free times are rejected. A UTC
 `end_date` is never substituted for missing local data. Synthetic tests
 cover midnight crossings and malformed provider datetimes; no live owner
 records used.
+
+## November 29, 2026 — concrete Preview-only backend release plan
+
+**Source checkpoint:** app PR #2629 has been reconciled onto signed
+dev v0.155.4 (44b18d14891f9a6e9cc8ea19c1e1266644dd619d).
+It is still a DRAFT branch, with Vercel feature Preview unverified.
+The separate root deployment is still activating / HEALTH_NOT_VERIFIED,
+Tailscale Serve HTTPS inactive, and backup unverified. This procedure
+must not be described as an already operational integration.
+
+### Correct service, project and non-secret evidence
+
+- **Only normal Appwrite Preview**, project ID
+  6ae94a2100014d01f5ed, is an allowed Function deployment target.
+  Confirm the project ID through the Mosaic Oracle Operations
+  appwrite-preview service and its Function list immediately before and
+  after each approved step. Its read-only November 29 inventory lists
+  ONLY 6aa8057f002a4c306fdd and dr_backup. The
+  floppy_media_preview Function is **not installed**.
+- Do not use the Cloud Appwrite plugin as a substitute: it connects
+  to https://cloud.appwrite.io/v1, which returned project_not_found
+  for the Oracle Preview ID. Do not use appwrite.config.json; it
+  explicitly targets Oracle Production 6ae9599c002ab812f9c3.
+  Do not redirect this service to the E2EE Scratch lab project.
+- Existing legacy Preview Function release tooling can update the
+  narrowly registered message-action only; it has no independently
+  verified permission to CREATE floppy_media_preview or provision
+  arbitrary new secrets. A new, independently approved and audited
+  **Preview-only** Function/variable provisioning capability is needed,
+  or a separately authorized owner-private Appwrite Console action.
+  Never widen the existing Production or shared root operator.
+- The reviewed source config is
+  appwrite-functions/floppy-activity/function.config.json:
+  function ID floppy_media_preview, Node.js runtime node-18.0,
+  user-only execution, logging false, no Appwrite API key scopes,
+  15-second timeout. Before release, query the **actual Oracle
+  Appwrite runtime list** and make sure Node 18 is enabled, built
+  successfully and supported on the current ARM64 executor;
+  documentation that Node 18 exists is not live-host verification.
+  Official references:
+  https://appwrite.io/docs/products/functions/runtimes
+  https://appwrite.io/docs/advanced/self-hosting/configuration/functions
+
+### Two independent source/transport stages
+
+**Stage A — inactive source install and private host connectivity:**
+after specific Function-provisioning approval, create ONLY
+floppy_media_preview inside exact Appwrite Preview and set
+MOSAIC_FLOPPY_PREVIEW_ENABLED=false. Verify immutable source
+deployment, runtime, build, Appwrite API endpoint/project variables,
+user execution permission, registered web origin and missing-token
+fail-closed behavior. Do not set the read-only provider credential
+while proving transport. Probe only a non-sensitive Floppy
+health path **from an actual isolated Function runtime container**
+to the exact operator-pinned HTTPS origin
+https://<machine>.<tailnet>.ts.net:8443.
+Verify DNS, TLS certificate hostname/chain, 5-second timeout,
+no redirects, expected health response, no public/open ingress,
+and that a same-host Appwrite API request still works. Tailscale
+Serve requires tailnet membership and DNS/certificates:
+https://tailscale.com/docs/features/tailscale-serve
+A successful external phone browser or Oracle host curl is NOT
+a proof that an isolated Appwrite Function runtime can resolve
+and reach the same private route.
+
+**If isolated Function connectivity fails:** STOP. Tailscale
+tailnet-only Serve cannot be assumed reachable from non-tailnet
+Docker/function containers. Do not change Oracle DNS, Docker
+networks, host Tailscale ACLs, Appwrite Traefik, public firewall,
+Funnel, or Floppy's loopback binding to fake a pass. Record
+the actual bounded failure category and prepare a separately
+reviewed narrowly scoped Preview-only relay/egress route if
+necessary. Public tunnel exposure is not an automatic fallback.
+
+**Stage B — owner-private token and synthetic contract:** only after
+Stage A and standalone Floppy phone/laptop authentication pass:
+- Keep REGISTRATION=false, DEMO_ACCOUNT_ENABLED=false. The first
+  owner is provisioned privately using pinned Floppy
+  createsuperuser. Use disposable synthetic history only while
+  the owner-approved backup deferral remains unverified.
+- In Floppy, issue a per-user revocable IntegrationToken with
+  strictly watchlist:read; never use a legacy broad/writable token,
+  static global account shared across users, or any Production key.
+- Provision FLOPPY_READ_TOKEN only as a secret on the **exact**
+  Preview Function; also enroll operator-pinned FLOPPY_ORIGIN,
+  exact FLOPPY_PILOT_USER_ID and explicit feature enablement.
+  No secret goes into a browser environment variable, repository,
+  CLI argument, issue, screenshot or Function response/log.
+  Read back variable *names*, secret flags and counts, not values.
+- Verify actual runtime x-appwrite-user-id and
+  x-appwrite-user-jwt headers, fixed Preview project ID and
+  approved Oracle /v1/account verification, owner isolation,
+  unauthorized/revoked behavior, provider pagination,
+  exact played_at_local date semantics, MoviePlay multiple-watch
+  identity and silent redaction of notes, token and private URLs.
+  Test wrong user and account switching with synthetic accounts.
+- Only then set the **feature branch Preview** build variable
+  VITE_FLOPPY_ACTIVITY_FUNCTION_ID=floppy_media_preview and
+  deploy an official versioned Vercel Preview tied to exact
+  source SHA. Do not change stable dev/main or enable the pilot
+  in Production. Run grouped owner acceptance on phone+laptop,
+  offline core tasks, day slides, movie + rewatch + episode,
+  invalid JWT, Floppy 401/429/timeout, and disconnect behavior.
+
+### Separate source checks and handoff status
+
+Public Quality Gate is valuable synthetic source validation, not
+a real Function deploy, TLS/cross-container transport test or
+device acceptance. The upstream flat movie tracker aggregates
+play_count; never represent it as multiple exact watch dates.
+The extra per-media MoviePlay parser remains disabled until
+authenticated live contract data proves per-play ID/date rules.
+No E2EE plaintext replica, account-shared provider cache,
+unverified public origin or blanket Function token is allowed.
+
+Private root release prerequisites: see Oracle ops PR #388 and
+ops/infrastructure-operator/LIVE_RECOVERY.md. Exact private
+source/push CI, separate protected owner media trust, and
+existing-activation receipt finalization remain mandatory.
+A new Function provisioning operator or relay requires its own
+scope review/approval; preparation of this checklist alone
+does not grant those permissions.
+
+**Status/score:** current Floppy preparation milestone is 80%
+(8/10) in Oracle ops #339; target 90% requires finished source
+reconciliation with exact public CI, security review evidence
+and a viable approved backend/transport plan. Unexecuted
+host/Function/phone tests remain open.
