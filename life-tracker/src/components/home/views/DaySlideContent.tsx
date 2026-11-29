@@ -1,4 +1,6 @@
 import React from 'react';
+import { APPWRITE_PROJECT_ID } from '../../../lib/appwriteConfig';
+const LazyOpenGymDayActivity = React.lazy(() => import('./OpenGymDayActivity'));
 import './fullWidthCategoryPills.css';
 import { motion } from 'framer-motion';
 import { CategorySection } from './CategorySection';
@@ -509,6 +511,12 @@ const DaySlideContentInner: React.FC<DaySlideContentProps & DiaryNoteOwnerData> 
             categoryColor="#FFBE0B" onOpen={onOpenWorkout ?? (() => undefined)}/>)}
         </React.Suspense>
       </section>}
+      {APPWRITE_PROJECT_ID === '6ae94a2100014d01f5ed' &&
+        import.meta.env.VITE_OPENGYM_ACTIVITY_FUNCTION_ID === 'opengym_activity_preview' &&
+        !selectionMode && <React.Suspense fallback={null}>
+          <LazyOpenGymDayActivity key={currentUserId + ':' + dateStr}
+            date={dateStr} currentUserId={currentUserId}/>
+        </React.Suspense>}
       {footerCategoryPrompt}
     </motion.div>
     {noteOverlay}
