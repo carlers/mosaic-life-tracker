@@ -1,0 +1,110 @@
+name: Verify Oracle finance source approval
+on:
+  push:
+    branches: [security/oracle-finance-trust]
+  pull_request:
+    branches: [security/oracle-finance-trust]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Canonical independent finance commitment only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,re
+          path=Path("ops-approval/actual-operator.json")
+          assert path.is_file() and not path.is_symlink()
+          raw=path.read_bytes()
+          assert 1<len(raw)<300
+          def nodup(pairs):
+              result={}
+              for k,v in pairs:
+                  assert k not in result
+                  result[k]=v
+              return result
+          obj=json.loads(raw,object_pairs_hook=nodup)
+          assert type(obj) is dict and set(obj)=={
+              "version","scope","private_commit_commitment"}
+          assert type(obj["version"]) is int and obj["version"]==1
+          assert obj["scope"]=="mosaic-actual-operator-v1"
+          assert type(obj["private_commit_commitment"]) is str
+          assert re.fullmatch("[0-9a-f]{64}",obj["private_commit_commitment"])
+          # An explicit placeholder must never pass an approval gate.
+          assert obj["private_commit_commitment"]!="0"*64
+          assert raw==(json.dumps(obj,separators=(",",":"),sort_keys=True)+"\n").encode("ascii")
+          print("MOSAIC_ACTUAL_FINANCE_PUBLIC_APPROVAL_CANONICAL_PASS")
+          PY
+
+  published-image-smoke:
+    # Supplemental vendor-only validation, NOT private source/CI attestation.
+    # This job may pass while the owner approval gate above deliberately fails.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Pin multiarch image and validate synthetic isolated server restart
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          IMAGE='docker.io/actualbudget/actual-server@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6'
+          docker manifest inspect "$IMAGE" > /tmp/mosaic-actual-manifest.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/mosaic-actual-manifest.json',encoding='utf-8') as f:
+              m=json.load(f)
+          arch={(x.get('platform',{}).get('os'),x.get('platform',{}).get('architecture'))
+                for x in m.get('manifests',[])}
+          assert ('linux','amd64') in arch and ('linux','arm64') in arch
+          print('MOSAIC_ACTUAL_UPSTREAM_MULTIARCH_MANIFEST_PASS')
+          PY
+          docker pull --platform linux/amd64 "$IMAGE"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$IMAGE")" = 'linux/amd64'
+          WORKDIR="$(mktemp -d -p /tmp mosaic-actual-synthetic.XXXXXXXX)"
+          CONTAINER='mosaic-actual-392-public-smoke'
+          cleanup() {
+            docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          printf 'SYNTHETIC_ONLY_DO_NOT_USE_FOR_REAL_FINANCE\n' | sudo tee "$WORKDIR/ci-synthetic-only.txt" >/dev/null
+          sudo chown -R 1001:1001 "$WORKDIR"
+          docker run -d --name "$CONTAINER" \
+            --user 1001:1001 \
+            --read-only --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 128 --memory 1024m --cpus 0.50 \
+            --publish 127.0.0.1:15006:5006 \
+            --mount "type=bind,src=$WORKDIR,dst=/data" \
+            --health-cmd 'node scripts/health-check.js' \
+            --health-interval 5s --health-timeout 10s \
+            --health-retries 10 --health-start-period 20s \
+            "$IMAGE" >/dev/null
+          for attempt in $(seq 1 36); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")"
+            if [ "$state" = 'healthy' ] && curl -fsS --max-time 4 -o /dev/null http://127.0.0.1:15006/; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")" = 'healthy'
+          test "$(docker port "$CONTAINER" 5006/tcp)" = '127.0.0.1:15006'
+          test "$(sudo cat "$WORKDIR/ci-synthetic-only.txt")" = 'SYNTHETIC_ONLY_DO_NOT_USE_FOR_REAL_FINANCE'
+          docker stop -t 25 "$CONTAINER" >/dev/null
+          docker start "$CONTAINER" >/dev/null
+          for attempt in $(seq 1 36); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")"
+            if [ "$state" = 'healthy' ] && curl -fsS --max-time 4 -o /dev/null http://127.0.0.1:15006/; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")" = 'healthy'
+          test "$(sudo cat "$WORKDIR/ci-synthetic-only.txt")" = 'SYNTHETIC_ONLY_DO_NOT_USE_FOR_REAL_FINANCE'
+          echo 'MOSAIC_ACTUAL_PUBLISHED_IMAGE_SYNTHETIC_START_RESTART_PASS'
