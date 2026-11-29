@@ -5232,6 +5232,18 @@
       "title": "Merge pull request #2660 from carlers/feature/2298-mixed-boundary-stability-v01554-20261128",
       "notes": "- perf(#2298): promote accepted v0.155.4 stable root CSS + mixed task/Diary boundary fix to dev\n- Owner authorized exact Preview→dev promotion. Preserve accepted source tree; no main or Production action. Refs #2298.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/44b18d14891f9a6e9cc8ea19c1e1266644dd619d"
+    },
+    {
+      "id": "preview:a25b4faca9c182114c065e1b47611c919a287e22",
+      "tag": "v0.156.0",
+      "stage": "preview",
+      "branch": "fix/2679-diary-desktop-scroll-v01560-20261129",
+      "sha": "a25b4faca9c182114c065e1b47611c919a287e22",
+      "lineageId": "a25b4faca9c182114c065e1b47611c919a287e22",
+      "recordedAt": "2026-11-29T11:54:37.583Z",
+      "title": "fix(#2679): Allow exact v0.156.0 Diary Preview Git deployment",
+      "notes": "- Add a single exact branch entry permitting fix/2679-diary-desktop-scroll-v01560-20261129 through Vercel Git deployment after canonical success. Keep fix/* denied and other targets untouched.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/a25b4faca9c182114c065e1b47611c919a287e22"
     }
   ]
 }
