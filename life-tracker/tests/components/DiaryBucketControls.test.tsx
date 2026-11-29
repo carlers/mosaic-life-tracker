@@ -52,6 +52,16 @@ import { BucketListDetailPage } from '../../src/pages/BucketListDetailPage';
 import { DiaryEntrySheet } from '../../src/components/home/views/DiaryEntrySheet';
 import { DIARY_EDITOR_WIDTH_SETTING_KEY, resolveDiaryEditorWidth } from '../../src/lib/diaryEditorWidth';
 
+function emulateTouchFirstDevice() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    media: query,
+    matches: query === '(pointer: coarse) and (hover: none)',
+    onchange: null,
+    addListener: vi.fn(), removeListener: vi.fn(),
+    addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
+  }));
+}
+
 beforeEach(() => {
   paused.clear();
   calendarSettings.values.clear();
@@ -159,6 +169,9 @@ describe('Diary and Bucket controls', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Close diary' }));
     expect(screen.getByText('Discard changes?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Discard' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     expect(onSave).not.toHaveBeenCalled();
     unmount();
 
@@ -176,6 +189,83 @@ describe('Diary and Bucket controls', () => {
       onClose={readonlyClose} />);
     fireEvent.click(screen.getByTestId('bottom-sheet-backdrop'));
     expect(readonlyClose).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('mobile Back offers Discard left and Save right, and saves only after persistence', async () => {
+    emulateTouchFirstDevice();
+    let finishSave: (() => void) | undefined;
+    const onSave = vi.fn(() => new Promise<void>(resolve => { finishSave = resolve; }));
+    const onClose = vi.fn();
+    render(<DiaryEntrySheet isOpen date="2026-11-02" author="Me"
+      onClose={onClose} onSave={onSave} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Diary text' }), {
+      target: { value: 'Keep this mobile diary draft' },
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByText('Save changes?')).toBeInTheDocument();
+    const discard = screen.getByRole('button', { name: 'Discard' });
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(Boolean(discard.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+
+    fireEvent.click(save);
+    expect(onSave).toHaveBeenCalledWith('2026-11-02', 'Keep this mobile diary draft', 'private', '', '[]');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(discard).toBeDisabled();
+    finishSave?.();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('mobile Discard exits without saving, while a failed Save keeps the draft and prompt', async () => {
+    emulateTouchFirstDevice();
+    const onSave = vi.fn(async () => { throw new Error('Offline save failed'); });
+    const onClose = vi.fn();
+    const { unmount } = render(<DiaryEntrySheet isOpen date="2026-11-02"
+      author="Me" onClose={onClose} onSave={onSave} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Diary text' }), {
+      target: { value: 'Draft must survive failed save' },
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Offline save failed'));
+    expect(screen.getByRole('textbox', { name: 'Diary text', hidden: true }))
+      .toHaveValue('Draft must survive failed save');
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    unmount();
+
+    const discardSave = vi.fn(async () => undefined);
+    const discardClose = vi.fn();
+    render(<DiaryEntrySheet isOpen date="2026-11-02" author="Me"
+      onClose={discardClose} onSave={discardSave} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Diary text' }), {
+      target: { value: 'Do not persist this draft' },
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(discardSave).not.toHaveBeenCalled();
+    expect(discardClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('mobile Save is unavailable when an existing entry is edited to empty', () => {
+    emulateTouchFirstDevice();
+    const entry = {
+      id: 'existing', userId: 'owner', date: '2026-11-02', content: 'Original',
+      emoji: '', photos: '[]', visibility: 'private' as const, isDeleted: false,
+      createdAt: '2026-11-02T00:00:00Z', updatedAt: '2026-11-02T00:00:00Z',
+    };
+    render(<DiaryEntrySheet isOpen date="2026-11-02" author="Me" entry={entry}
+      initialEditing onClose={vi.fn()} onSave={vi.fn(async () => undefined)} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Diary text' }), {
+      target: { value: '' },
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Discard' })).toBeEnabled();
   });
 
   it('fits only the Diary writing sheet to the keyboard-reduced viewport', async () => {

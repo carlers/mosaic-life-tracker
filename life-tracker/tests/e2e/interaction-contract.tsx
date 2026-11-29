@@ -510,6 +510,24 @@ function DiarySheetExitProbe() {
   );
 }
 
+
+/** Browser history contract for a dirty mobile Diary, using no cloud data. */
+function DiaryMobileExitProbe() {
+  const [opened, setOpened] = useState(true);
+  const [saves, setSaves] = useState(0);
+  const [closes, setCloses] = useState(0);
+  return <div>
+    <button type="button" data-testid="diary-mobile-reopen" onClick={() => setOpened(true)}>Reopen Diary</button>
+    <output data-testid="diary-mobile-saves">{saves}</output>
+    <output data-testid="diary-mobile-closes">{closes}</output>
+    {opened && <React.Suspense fallback={null}>
+      <LazyDiaryExitSheet isOpen date="2026-09-15" author="Fixture"
+        onClose={() => { setCloses(count => count + 1); setOpened(false); }}
+        onSave={async () => { setSaves(count => count + 1); }} />
+    </React.Suspense>}
+  </div>;
+}
+
 /** Isolated Diary writing surface for simulated keyboard viewport and real caret geometry. */
 function DiaryKeyboardProbe() {
   const [opened, setOpened] = useState(true);
@@ -1625,6 +1643,8 @@ createRoot(root).render(
         ? <NestedSheetPerformanceProbe blur={new URLSearchParams(window.location.search).get('nestedBlur') === '1'} />
         : new URLSearchParams(window.location.search).has('diaryExitProbe')
         ? <DiarySheetExitProbe />
+        : new URLSearchParams(window.location.search).has('diaryMobileExitProbe')
+        ? <DiaryMobileExitProbe />
         : new URLSearchParams(window.location.search).has('diaryKeyboardProbe')
         ? <DiaryKeyboardProbe />
         : new URLSearchParams(window.location.search).has('diaryWidthProbe')

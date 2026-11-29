@@ -14,8 +14,8 @@ interface ConfirmSheetProps {
   cancelLabel?: string;
   /**
    * Renders the confirm button in the destructive red style. Use for
-   * delete / unsend / block actions. The cancel button is always the
-   * neutral `bg-[#2A2A2A]` treatment.
+   * delete / unsend / block actions. The left button stays neutral unless
+   * a caller explicitly supplies a destructive cancel action.
    */
   destructive?: boolean;
   /** In-flight state: shows a spinner inside the confirm button. */
@@ -28,7 +28,7 @@ interface ConfirmSheetProps {
 /**
  * Canonical destructive-action confirmation sheet (docs/PROJECT_REFERENCE.md §13).
  * Replaces the copy-pasted nested locked `BottomSheet` with a
- * `[Cancel | Confirm]` footer that appears in DayViewSheet,
+ * two-action footer (normally `[Cancel | Confirm]`) used in DayViewSheet,
  * CategoryManagerSheet, and ChatPage.
  *
  * Always rendered as a locked sheet over the parent (the parent passes
