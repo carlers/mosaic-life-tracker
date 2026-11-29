@@ -53,11 +53,37 @@ interface DiaryEntrySheetProps {
   initialEditing?: boolean;
 }
 
+/** Mobile keyboards can occlude the caret while the Diary textarea grows in its
+ * parent scroller. Desktop hardware-keyboard editing must not forcibly follow it.
+ * A keyboard-sized VisualViewport also covers tablet/desktop touch keyboards;
+ * touch-first browsers cover cases where the layout viewport resizes as well. */
+function isTouchFirstDiaryDevice(): boolean {
+  return typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse) and (hover: none)').matches;
+}
+
+function shouldRevealDiaryCaret(): boolean {
+  const visual = window.visualViewport;
+  const keyboardInset = visual && Math.abs(visual.scale - 1) <= 0.01
+    ? window.innerHeight - visual.height - Math.max(0, visual.offsetTop)
+    : 0;
+  return keyboardInset > 100 || isTouchFirstDiaryDevice();
+}
+
+/** Resize without losing the desktop user's manually chosen reading position.
+ * The temporary auto height can otherwise trigger scroll anchoring on long notes. */
+function resizeDiaryTextarea(page: HTMLDivElement | null, input: HTMLTextAreaElement): void {
+  const previousTop = page?.scrollTop;
+  input.style.height = 'auto';
+  input.style.height = `${input.scrollHeight}px`;
+  if (page && previousTop !== undefined && !shouldRevealDiaryCaret()) page.scrollTop = previousTop;
+}
+
 /** Measure the actual insertion line, not the bottom of an auto-sized textarea.
  * The editor's parent is the only vertical scroller; native textarea caret
  * scrolling cannot reveal lines inside an already expanded textarea. */
 function keepDiaryCaretVisible(page: HTMLDivElement | null, input: HTMLTextAreaElement | null): void {
-  if (!page || !input || document.activeElement !== input || page.clientHeight === 0) return;
+  if (!shouldRevealDiaryCaret() || !page || !input || document.activeElement !== input || page.clientHeight === 0) return;
   const style = window.getComputedStyle(input);
   const mirror = document.createElement('div');
   mirror.style.position = 'fixed';
@@ -150,7 +176,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
   const [visibility, setVisibility] = useState<DiaryDocument['visibility']>(entry?.visibility || 'private');
   const [picker, setPicker] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [confirm, setConfirm] = useState<'delete' | 'discard' | null>(null);
+  const [confirm, setConfirm] = useState<'delete' | 'discard' | 'exit' | null>(null);
   const [busy, setBusy] = useState(false);
   const saveInFlightRef = useRef(false);
   // Once a new entry is created, retries must update its ID, not create another entry.
@@ -197,6 +223,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
 
   const scheduleCaretReveal = useCallback(() => {
     cancelAnimationFrame(caretFrameRef.current);
+    if (!shouldRevealDiaryCaret()) return;
     caretFrameRef.current = requestAnimationFrame(() => {
       keepDiaryCaretVisible(writingPageRef.current, editorRef.current);
     });
@@ -207,8 +234,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
   useLayoutEffect(() => {
     if (!editing || !editorRef.current) return;
     const input = editorRef.current;
-    input.style.height = 'auto';
-    input.style.height = `${input.scrollHeight}px`;
+    resizeDiaryTextarea(writingPageRef.current, input);
     scheduleCaretReveal();
   }, [body, editing, fullEditorWidth, scheduleCaretReveal]);
   useEffect(() => {
@@ -216,8 +242,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
     const resize = () => {
       const input = editorRef.current;
       if (!input) return;
-      input.style.height = 'auto';
-      input.style.height = String(input.scrollHeight) + 'px';
+      resizeDiaryTextarea(writingPageRef.current, input);
       scheduleCaretReveal();
     };
     const visual = window.visualViewport;
@@ -235,8 +260,19 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
   const hasContent = !!(body.trim() || emoji || photoIds.length || (ownerNote && noteTitle.trim()));
   const close = () => {
     if (busy || uploading || saveInFlightRef.current) return;
-    if (editing && changed) setConfirm('discard');
-    else onClose();
+    if (editing && changed) {
+      setError('');
+      setConfirm(isTouchFirstDiaryDevice() ? 'exit' : 'discard');
+    } else onClose();
+  };
+  // Consume mobile Back as a transient action so the parent sheet's history
+  // guard stays armed when the Save/Discard prompt is canceled.
+  const onMobileBack = () => {
+    if (!editing || !changed || !isTouchFirstDiaryDevice() ||
+        busy || uploading || saveInFlightRef.current) return false;
+    setError('');
+    setConfirm('exit');
+    return true;
   };
   const save = async () => {
     if (!onSave || busy || uploading || saveInFlightRef.current) return;
@@ -276,6 +312,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
         ? calendarDiaryEntryDisplayKey(savedEntryIdRef.current) : calendarEntryDisplayKey;
       if (displayKey && draftCalendarDisplay !== persistedCalendarDisplay)
         await setSetting(displayKey, draftCalendarDisplay);
+      setConfirm(null);
       onClose();
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save diary'); }
@@ -344,6 +381,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
   return (
     <>
       <BottomSheet isOpen={isOpen} onExitComplete={onExitComplete} onClose={close} onBackdropClose={closeFromBackdrop}
+        onTransientDismiss={onMobileBack}
         title="Diary" height={editing ? 'full' : 'auto'}
         isLocked={busy || uploading || !!confirm} preventDismiss={busy || uploading || !!confirm} contentMode={editing ? 'fixed' : 'scroll'}
         surfaceStyle={editing ? diaryViewportStyle : undefined}>
@@ -487,10 +525,22 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
         </div>
       </BottomSheet>
       <ConfirmSheet isOpen={confirm !== null} onClose={() => setConfirm(null)}
-        title={confirm === 'delete' ? 'Delete diary?' : 'Discard changes?'}
-        message={confirm === 'delete' ? 'This diary entry will be deleted.' : 'Your unsaved diary changes will be lost.'}
-        destructive confirmLabel={confirm === 'delete' ? 'Delete' : 'Discard'}
-        isProcessing={busy} onConfirm={() => { if (confirm === 'delete') void remove(); else {setConfirm(null); onClose();} }} />
+        title={confirm === 'delete' ? 'Delete diary?' : confirm === 'exit' ? 'Save changes?' : 'Discard changes?'}
+        message={confirm === 'delete' ? 'This diary entry will be deleted.'
+          : confirm === 'exit' ? 'Save your diary changes before leaving, or discard them.'
+          : 'Your unsaved diary changes will be lost.'}
+        cancelLabel={confirm === 'exit' ? 'Discard' : 'Cancel'}
+        onCancel={confirm === 'exit' ? () => { setConfirm(null); onClose(); } : undefined}
+        cancelDestructive={confirm === 'exit'}
+        confirmLabel={confirm === 'delete' ? 'Delete' : confirm === 'exit' ? 'Save' : 'Discard'}
+        confirmDisabled={confirm === 'exit' && !hasContent}
+        destructive={confirm !== 'exit'} error={confirm === 'exit' ? error : undefined}
+        isProcessing={busy}
+        onConfirm={() => {
+          if (confirm === 'delete') void remove();
+          else if (confirm === 'exit') void save();
+          else { setConfirm(null); onClose(); }
+        }} />
     </>
   );
 };

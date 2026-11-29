@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.156.1",
+    "headline": "Save or discard when leaving a mobile Diary",
+    "changes": [
+      "On mobile, Back or Close while editing an unsaved Diary shows Discard on the left and Save on the right.",
+      "Dismiss the confirmation by tapping outside or swiping it down to continue editing without losing the draft."
+    ]
+  },
+  {
+    "version": "0.156.0",
+    "headline": "Keep long Diary entries steady while editing on desktop",
+    "changes": [
+      "Preserve the manually chosen scroll position when typing or deleting text in a long Diary entry on a laptop or desktop.",
+      "Continue keeping the insertion caret visible while typing with a mobile on-screen keyboard."
+    ]
+  },
+  {
     "version": "0.155.4",
     "headline": "Stable task and Diary insertion at category boundaries",
     "changes": [
@@ -82,22 +98,6 @@
       "View workout history, distance, duration and pace, and edit a workout in a swipe-to-dismiss bottom sheet.",
       "Show standalone completed workouts as category-colored blocks on your calendar; linked workouts appear only once.",
       "Show category colors consistently in Mosaic selectors while keeping settings-only display labels outside startup loading."
-    ]
-  },
-  {
-    "version": "0.149.0",
-    "headline": "Reliable release highlights for every Mosaic update",
-    "changes": [
-      "Show release-specific highlights in the Update now dialog, including same-version maintenance builds.",
-      "Verify the release-note catalog before every production build and in CI, rejecting missing or generic descriptions."
-    ]
-  },
-  {
-    "version": "0.145.0",
-    "headline": "Clear release details for every Mosaic update",
-    "changes": [
-      "Read release-specific highlights in the update prompt, including same-version maintenance updates.",
-      "Validate update descriptions before new Mosaic builds can be delivered."
     ]
   }
 ]
