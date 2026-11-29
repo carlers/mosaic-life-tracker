@@ -73,6 +73,33 @@ Performance probes are diagnostic and run via `npm run test:performance`; they a
 part of canonical acceptance unless the repository explicitly adopts a reviewed performance
 budget.
 
+### Firefox compatibility (issue #1009)
+
+The separate `Firefox Compatibility (informational)` GitHub Actions workflow runs
+a **small, explicitly tagged** cross-engine subset on a separate Ubuntu runner,
+concurrently with (and independent from) canonical Chromium Quality Gate jobs.
+It does not enter `canonical-acceptance` or claim to be a required release check.
+Its failing job is visible and must not be relabeled as a green compatibility result.
+
+Run the same selection locally with `npm run test:browser:firefox` after
+`npm run test:browser:prepare` and
+`tests/e2e/node_modules/.bin/playwright install --with-deps firefox`.
+`playwright.firefox.config.mjs` runs only `@firefox`-tagged test titles using
+Firefox's desktop browser context. The CI workflow verifies that test discovery
+returns a nonzero count before executing and uploads failure artifacts/traces.
+The canonical `test:browser-contract` command is unchanged: selected cases run
+under Chromium there as before. Performance probes stay excluded.
+
+Do not tag Chromium-CDP touch injection, Android user-agent, `isMobile: true`
+or visual-keyboard simulation tests without a separate Firefox-compatible fixture.
+Playwright Firefox on Linux is not installed Android Firefox, a real mobile
+keyboard, installed PWA, or a signed-in device acceptance test. Tests use local
+fixtures / intercepted requests, never Production accounts. Reconcile the
+historical WebKit Preview work under issue #1008 independently; current `dev`
+CI installs only Chromium. A required Firefox gate is a **separate reviewed
+decision** after repeatable pass evidence, runner cost and critical-path
+measurement; do not silently add it to trusted release acceptance.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of

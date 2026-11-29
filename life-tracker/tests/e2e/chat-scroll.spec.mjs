@@ -135,7 +135,7 @@ for (const { viewport, width } of [
   });
 }
 
-test('search restores history, incoming stays below, FAB acknowledges, send exits search', async ({ page }) => {
+test('search restores history, incoming stays below, FAB acknowledges, send exits search @firefox', async ({ page }) => {
   await open(page);
   const before = await readHistory(page);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -185,7 +185,7 @@ test('loading, short conversations, late growth and viewport resize', async ({ p
   expect(await scroller(page).evaluate(el => el.scrollTop)).toBeCloseTo(before, 0);
 });
 
-test('switching and reopening a conversation resets the bottom pin', async ({ page }) => {
+test('switching and reopening a conversation resets the bottom pin @firefox', async ({ page }) => {
   await open(page);
   await readHistory(page);
   await page.evaluate(() => { window.chatControl.loading(); window.chatNavigate('/messages/second'); });
@@ -197,7 +197,7 @@ test('switching and reopening a conversation resets the bottom pin', async ({ pa
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
 });
 
-test('quote navigation suspends following and reply expansion keeps dock anchored', async ({ page }) => {
+test('quote navigation suspends following and reply expansion keeps dock anchored @firefox', async ({ page }) => {
   await open(page);
   await page.evaluate(() => window.chatControl.quote());
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);

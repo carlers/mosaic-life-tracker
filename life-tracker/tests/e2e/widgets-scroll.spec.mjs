@@ -95,7 +95,7 @@ for (const viewport of [{ width: 412, height: 750 }, { width: 1440, height: 810 
   });
 }
 
-test('Top categories retains widget height and scrolls all fifteen categories internally', async ({ page }) => {
+test('Top categories retains widget height and scrolls all fifteen categories internally @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
   const category = page.getByRole('region', { name: 'Heaviest categories, last seven days' });
