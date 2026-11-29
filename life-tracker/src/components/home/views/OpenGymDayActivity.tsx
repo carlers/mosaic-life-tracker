@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dumbbell } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import { getOpenGymDay } from '../../../lib/openGymPreviewClient';

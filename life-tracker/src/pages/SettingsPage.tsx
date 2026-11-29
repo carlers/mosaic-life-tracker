@@ -20,9 +20,12 @@ import {
   History,
   Import,
   BookOpen,
+  Dumbbell,
   Search,
 } from 'lucide-react';
 import { BottomSheet } from '../components/ui/BottomSheet';
+import { APPWRITE_PROJECT_ID } from '../lib/appwriteConfig';
+const OpenGymSettingsSheet = React.lazy(() => import('../components/modals/OpenGymSettingsSheet'));
 const WorkoutCsvImportSheet = React.lazy(() => import('../components/modals/WorkoutCsvImportSheet'));
 const WorkoutHistorySheet = React.lazy(() => import('../components/modals/WorkoutHistorySheet'));
 
@@ -87,6 +90,9 @@ export const SettingsPage: React.FC<{ previewPathname?: string }> = ({ previewPa
   const [isTodoMateImportOpen, setIsTodoMateImportOpen] = useState(false);
   const [isWorkoutCsvImportOpen, setIsWorkoutCsvImportOpen] = useState(false);
   const [isWorkoutHistoryOpen, setIsWorkoutHistoryOpen] = useState(false);
+  const [isOpenGymSettingsOpen, setIsOpenGymSettingsOpen] = useState(false);
+  const showOpenGym = APPWRITE_PROJECT_ID === '6ae94a2100014d01f5ed' &&
+    import.meta.env.VITE_OPENGYM_ACTIVITY_FUNCTION_ID === 'opengym_activity_preview';
   // Lazy-load each workout sheet on first use; retain the portal through its exit.
   const [workoutCsvImportMounted, setWorkoutCsvImportMounted] = useState(false);
   const [workoutHistoryMounted, setWorkoutHistoryMounted] = useState(false);
@@ -329,6 +335,9 @@ export const SettingsPage: React.FC<{ previewPathname?: string }> = ({ previewPa
                 <SettingsRow icon={<SlidersHorizontal size={18} aria-hidden="true" />} label="Preferences" value={appearanceMode === 'system' ? 'System' : appearanceMode === 'dark' ? 'Dark' : appearanceMode === 'light' ? 'Light' : 'Black'} onClick={() => navigate('/settings/preferences', { state: makeRouteParentState('/settings') })} />
                 {socialEnabled && <SettingsRow icon={<Bell size={18} aria-hidden="true" />} label="Notifications" onClick={() => navigate('/settings/notifications', { state: makeRouteParentState('/settings') })} />}
                 <SettingsRow icon={<CloudSync size={18} aria-hidden="true" />} label="Data & Sync" onClick={() => navigate('/settings/data', { state: makeRouteParentState('/settings') })} />
+                {showOpenGym && <SettingsRow icon={<Dumbbell size={18} aria-hidden="true" />}
+                  label="Integrations · OpenGym" value="Read-only pilot"
+                  onClick={() => setIsOpenGymSettingsOpen(true)} />}
                 <SettingsRow icon={<MessageSquare size={18} aria-hidden="true" />} label="Send feedback" onClick={() => setIsSendFeedbackOpen(true)} />
                 <SettingsRow icon={<Info size={18} aria-hidden="true" />} label="About Mosaic" onClick={() => navigate('/settings/about', { state: makeRouteParentState('/settings') })} />
               </nav>
@@ -634,6 +643,8 @@ export const SettingsPage: React.FC<{ previewPathname?: string }> = ({ previewPa
         onSuccess={showFeedback}
       />
       <React.Suspense fallback={null}>
+        {showOpenGym && <OpenGymSettingsSheet isOpen={isOpenGymSettingsOpen}
+          onClose={() => setIsOpenGymSettingsOpen(false)} />}
         {workoutCsvImportMounted && (
           <WorkoutCsvImportSheet
             isOpen={isWorkoutCsvImportOpen}

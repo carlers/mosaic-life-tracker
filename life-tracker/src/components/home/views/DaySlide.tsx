@@ -1,4 +1,5 @@
 import React from 'react';
+import { APPWRITE_PROJECT_ID } from '../../../lib/appwriteConfig';
 const LazyWorkoutDayBridge = React.lazy(() => import('./WorkoutDayBridge'));
 import { DaySlideContent, type DaySlideProps } from './DaySlideContent';
 import { TaskReorderRuntime } from './TaskReorderRuntime';
