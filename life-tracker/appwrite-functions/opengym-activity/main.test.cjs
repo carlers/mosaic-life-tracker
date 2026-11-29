@@ -101,3 +101,31 @@ test('rejects a streaming oversized provider response before buffering it in ful
   a.equal(cancelled,true);
   a.deepEqual(r.body,{error:'OpenGym temporarily unavailable'});
 });
+
+test('selected day, multiple sessions, empty and duplicate result sets stay isolated',async()=>{
+ async function load(workouts){
+  let n=0;
+  return execute(undefined,{fetchImpl:async()=>{
+   const value=++n===1?{$id:'owner'}:
+    n===2?{user:{id:'profile'},token:{scopes:{workouts:'view'}}}:
+    n===3?{rev:0}:{rev:0,state:{workouts}};
+   return {ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify(value)};
+  }});
+ }
+ const other={...w,id:'w-02',name:'Legs'};
+ const nearby={...w,id:'w-03',d:'2026-11-30',name:'Private adjacent day'};
+ const ok=await load([w,other,nearby]);
+ a.equal(ok.code,200);a.equal(ok.body.rev,0);
+ a.deepEqual(ok.body.items.map(x=>x.id),['w-01','w-02']);
+ a.equal(JSON.stringify(ok.body).includes('Private adjacent day'),false);
+ const cleared=await load([nearby]);
+ a.equal(cleared.code,200);a.deepEqual(cleared.body.items,[]);
+ const duplicate=await load([w,{...w,name:'Second copy'}]);
+ a.equal(duplicate.code,502);
+ a.deepEqual(duplicate.body,{error:'OpenGym temporarily unavailable'});
+});
+test('invalid duration never becomes a fabricated elapsed time',()=>{
+ const clean=run._test.row({...w,start:'unknown',end:1795946400000},w.d);
+ a.equal(clean.durationSeconds,null);
+ a.equal(clean.completedSets,1);
+});
