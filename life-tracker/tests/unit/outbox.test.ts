@@ -419,6 +419,44 @@ describe('outbox — clear', () => {
 });
 
 
+describe('outbox — cross-account storage-key provenance', () => {
+  it('never delivers or deletes a mismatched owner payload placed under another account key', async () => {
+    const { outbox, send } = makeOutbox();
+    const forged = {
+      id: 'synthetic_pending', userId: 'user_B', action: 'test',
+      payload: { n: 999 }, attempts: 0,
+      enqueuedAt: '2026-11-29T00:00:00.000Z',
+    };
+    const mismatchedKey = 'test_outbox:entry:user_A:synthetic_pending';
+    const original = JSON.stringify(forged);
+    localStorageMock.setItem(mismatchedKey, original);
+    // An unrelated valid action still makes progress for the genuine owner.
+    outbox.enqueue('user_B', {
+      action: 'test', payload: { n: 2 }, dedupKey: 'valid',
+    });
+    expect(outbox.size('user_B')).toBe(1);
+    expect(outbox.size('user_A')).toBe(0);
+    await outbox.flush('user_B');
+    expect(send).toHaveBeenCalledExactlyOnceWith({ n: 2 });
+    expect(outbox.size()).toBe(0);
+    // Invalid historical bytes must not be erased as if successfully sent.
+    expect(localStorageMock.getItem(mismatchedKey)).toBe(original);
+  });
+
+  it('does not clear a foreign-key mismatch when clearing the spoofed owner', () => {
+    const { outbox } = makeOutbox();
+    const key = 'test_outbox:entry:user_A:synthetic';
+    const value = JSON.stringify({
+      id: 'synthetic', userId: 'user_B', action: 'test',
+      payload: { n: 1 }, attempts: 0,
+      enqueuedAt: '2026-11-29T00:00:00.000Z',
+    });
+    localStorageMock.setItem(key, value);
+    outbox.clear('user_B');
+    expect(localStorageMock.getItem(key)).toBe(value);
+  });
+});
+
 describe('outbox — fail-closed local storage', () => {
   it('throws on quota denial without treating a phantom enqueue as queued', () => {
     const {outbox} = makeOutbox();

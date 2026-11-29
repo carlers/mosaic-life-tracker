@@ -145,8 +145,10 @@ export function createPersistentOutbox<
         continue;
       }
       const entry = parseStored(raw);
-      // Keep unreadable historical entries for explicit owner-side recovery.
-      if (!entry) continue;
+      // The locally stored owner/id is untrusted. Never reassign an action to
+      // another account or clear its queue by trusting a forged JSON owner.
+      // Preserve mismatched historical bytes for explicit local recovery.
+      if (!entry || entryKey(entry.userId, entry.id) !== key) continue;
       if (!userId || entry.userId === userId) entries.push(entry);
     }
     return entries;
