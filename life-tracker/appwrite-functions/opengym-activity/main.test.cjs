@@ -71,3 +71,13 @@ test('401 429 500 redact provider body and keep status distinct',async()=>{
  {ok:false,status:http,headers:{get:()=>null},text:async()=> 'PRIVATE_STACKTRACE'}});
  a.equal(r.code,expected);a.equal(JSON.stringify(r.body).includes('PRIVATE_STACKTRACE'),false);}
 });
+
+test('status checks identity and narrow permission without reading workout details',async()=>{
+ const r=await execute({action:'status'});a.equal(r.code,200);
+ a.deepEqual(r.body,{status:'connected',readOnly:true});
+ a.equal(r.calls.length,2);
+ a.ok(!JSON.stringify(r.body).includes('ogt_'));
+ const invalid=await execute({action:'status',day:'2026-11-29'});
+ a.equal(invalid.code,400);
+ a.equal(invalid.calls.length,1);
+});

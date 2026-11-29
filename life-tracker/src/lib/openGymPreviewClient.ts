@@ -19,3 +19,23 @@ export async function getOpenGymDay(day: string): Promise<OpenGymDay> {
   try{return parseOpenGymDay(JSON.parse(r.responseBody),day);}
   catch{throw Error('OpenGym data incompatible');}
 }
+
+/** Only probes the authenticated private pilot's read-only scope; no history. */
+export async function getOpenGymConnectionStatus(): Promise<'connected'> {
+  if(!OPEN_GYM_PREVIEW_AVAILABLE) throw Error('OpenGym pilot disabled');
+  if(getConnectivitySnapshot().status!=='online') throw Error('Offline');
+  const r=await guardedFunctions.createExecution({
+    functionId:FUNCTION,
+    body:JSON.stringify({action:'status'}),
+    async:false,xpath:'/',method:ExecutionMethod.POST,
+  });
+  if(r.status!=='completed'||r.responseStatusCode!==200)
+    throw Error([401,403,424].includes(r.responseStatusCode)?'Reconnect OpenGym':'OpenGym unavailable');
+  try {
+    const response:unknown=JSON.parse(r.responseBody);
+    if(!response||typeof response!=='object'||Array.isArray(response)||
+       (response as {status?:unknown}).status!=='connected'||
+       (response as {readOnly?:unknown}).readOnly!==true) throw Error('unverified');
+    return 'connected';
+  } catch { throw Error('OpenGym status incompatible'); }
+}

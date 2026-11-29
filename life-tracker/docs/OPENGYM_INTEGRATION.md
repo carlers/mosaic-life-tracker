@@ -56,3 +56,15 @@ existing Task and Diary layout. `DayViewSheet` now passes a distinct
 `openGymFocused` gate ONLY to the active day slide. A background/inactive
 slide and backlog cannot fetch provider data; removed slides invalidate old
 in-flight results on date or account change without clearing task/Diary cache.
+
+## Privileged, read-only connection status
+
+The owner Settings pilot may call only a `status` action. After independent
+Mosaic JWT owner verification, the server checks OpenGym `/api/token/me`
+for the exact approved profile and Workouts: See-only scope, returning only
+`{status:'connected',readOnly:true}`. Status does **not** retrieve workout
+history, disclose the credential or create a persisted connection record.
+The user may recheck or revoke in OpenGym; there is no false client-side
+Connect/Disconnect button until reviewed owner enrollment/revoke operators
+exist. The Feature remains disabled unless the exact Vercel Preview flag,
+real Function, protected synthetic credentials and private HTTPS are proven.

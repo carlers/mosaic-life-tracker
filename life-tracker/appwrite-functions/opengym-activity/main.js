@@ -43,7 +43,8 @@ async function run({req,res},deps={}){
  }catch{return respond(res,401,{error:'Authentication expired'});}
  const b=req.bodyJson;
  if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(k=>k!=='action'&&k!=='day')
-  ||b.action!=='day'||!dayOK(b.day))return respond(res,400,{error:'Invalid request'});
+  ||!(b.action==='day'?dayOK(b.day):b.action==='status'&&!Object.prototype.hasOwnProperty.call(b,'day')))
+  return respond(res,400,{error:'Invalid request'});
  const origin=originOK(env.OPENGYM_ORIGIN),token=env.OPENGYM_READ_TOKEN;
  if(!origin||typeof token!=='string'||!/^ogt_[A-Za-z0-9_-]{24,256}$/.test(token)||!env.OPENGYM_PILOT_PROFILE_ID)
   return respond(res,503,{error:'OpenGym connection unavailable'});
@@ -52,6 +53,7 @@ async function run({req,res},deps={}){
   const info=await read(origin+'/api/token/me',headers,fetcher);
   if(info?.user?.id!==env.OPENGYM_PILOT_PROFILE_ID||!readonly(info?.token?.scopes))
    return respond(res,424,{error:'OpenGym requires Workouts See-only'});
+  if(b.action==='status') return respond(res,200,{status:'connected',readOnly:true});
   const stamp=await read(origin+'/api/token/data/rev',headers,fetcher);
   const data=await read(origin+'/api/token/data',headers,fetcher);
   if(!Number.isSafeInteger(stamp?.rev)||stamp.rev<0||data?.rev!==stamp.rev
