@@ -4,31 +4,30 @@ import { useAuth } from '../../hooks/useAuth';
 import { getOpenGymConnectionStatus } from '../../lib/openGymPreviewClient';
 
 type Connection = 'checking'|'connected'|'reconnect'|'offline'|'unavailable';
-type Probe = {ownerId:string|null;mode:Connection};
+type Probe = {ownerId:string;attempt:number;mode:Connection};
 export default function OpenGymSettingsSheet({isOpen,onClose}:{
   isOpen:boolean;onClose:()=>void;
 }) {
   const {user}=useAuth();
   const ownerId=user?.$id??null;
   const [attempt,setAttempt]=useState(0);
-  const [probe,setProbe]=useState<Probe>({ownerId:null,mode:'checking'});
-  // A prior account's successful check is never evidence for this account.
-  const connection=probe.ownerId===ownerId?probe.mode:'checking';
+  const [probe,setProbe]=useState<Probe|null>(null);
+  // Only a check from this account and this open/retry session can be displayed.
+  const connection:Connection=!ownerId?'unavailable':
+    probe?.ownerId===ownerId&&probe.attempt===attempt?probe.mode:'checking';
   useEffect(()=>{
-    if(!isOpen)return;
+    if(!isOpen||!ownerId)return;
     let active=true;
-    setProbe({ownerId,mode:'checking'});
-    if(!ownerId){setProbe({ownerId:null,mode:'unavailable'});return ()=>{active=false;};}
     getOpenGymConnectionStatus().then(()=>{
-      if(active)setProbe({ownerId,mode:'connected'});
+      if(active)setProbe({ownerId,attempt,mode:'connected'});
     }).catch(error=>{
       if(!active)return;
-      setProbe({ownerId,mode:error instanceof Error && error.message==='Reconnect OpenGym'?'reconnect':
+      setProbe({ownerId,attempt,mode:error instanceof Error && error.message==='Reconnect OpenGym'?'reconnect':
         error instanceof Error && error.message==='Offline'?'offline':'unavailable'});
     });
     return ()=>{active=false;};
   },[isOpen,attempt,ownerId]);
-  const close=()=>{setProbe({ownerId:null,mode:'checking'});onClose();};
+  const close=()=>{setAttempt(n=>n+1);onClose();};
   return <BottomSheet isOpen={isOpen} onClose={close}
     title="OpenGym" height="auto" pullDownToDismiss>
     <div className="space-y-4 px-4 pb-10 pt-3 text-sm">
@@ -40,7 +39,7 @@ export default function OpenGymSettingsSheet({isOpen,onClose}:{
             connection==='reconnect'?'Connection revoked or insufficient read permission':
             connection==='offline'?'Offline · connection not checked':'OpenGym service unavailable'}
         </p>
-        <button type="button" onClick={()=>{setProbe({ownerId,mode:'checking'});setAttempt(n=>n+1);}}
+        <button type="button" onClick={()=>setAttempt(n=>n+1)}
           disabled={connection==='checking'||!ownerId} className="mt-2 rounded-lg border border-border px-3 py-2
             disabled:opacity-50">Check again</button>
       </section>
