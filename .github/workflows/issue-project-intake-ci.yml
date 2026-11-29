@@ -6,11 +6,13 @@ on:
       - 'life-tracker/scripts/project-intake/**'
       - '.github/workflows/issue-project-intake.yml'
       - '.github/workflows/issue-project-intake-ci.yml'
+      - '.github/workflows/project-status-audit.yml'
   pull_request:
     paths:
       - 'life-tracker/scripts/project-intake/**'
       - '.github/workflows/issue-project-intake.yml'
       - '.github/workflows/issue-project-intake-ci.yml'
+      - '.github/workflows/project-status-audit.yml'
 
 permissions:
   contents: read
