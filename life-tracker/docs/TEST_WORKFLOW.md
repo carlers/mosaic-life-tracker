@@ -76,7 +76,8 @@ budget.
 ### Firefox compatibility (issue #1009)
 
 The separate `Firefox Compatibility (informational)` GitHub Actions workflow runs
-a **small, explicitly tagged** cross-engine subset on a separate Ubuntu runner,
+a **small, explicitly tagged** cross-engine subset on an Ubuntu 24.04 runner
+(pinned because Playwright 1.58.2 Firefox does not support Ubuntu 26.04),
 concurrently with (and independent from) canonical Chromium Quality Gate jobs.
 It does not enter `canonical-acceptance` or claim to be a required release check.
 Its failing job is visible and must not be relabeled as a green compatibility result.
