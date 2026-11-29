@@ -43,3 +43,68 @@ jobs:
           assert raw==(json.dumps(obj,separators=(",",":"),sort_keys=True)+"\n").encode("ascii")
           print("MOSAIC_ACTUAL_FINANCE_PUBLIC_APPROVAL_CANONICAL_PASS")
           PY
+
+  published-image-smoke:
+    # Supplemental vendor-only validation, NOT private source/CI attestation.
+    # This job may pass while the owner approval gate above deliberately fails.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Pin multiarch image and validate synthetic isolated server restart
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          IMAGE='docker.io/actualbudget/actual-server@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6'
+          docker manifest inspect "$IMAGE" > /tmp/mosaic-actual-manifest.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/mosaic-actual-manifest.json',encoding='utf-8') as f:
+              m=json.load(f)
+          arch={(x.get('platform',{}).get('os'),x.get('platform',{}).get('architecture'))
+                for x in m.get('manifests',[])}
+          assert ('linux','amd64') in arch and ('linux','arm64') in arch
+          print('MOSAIC_ACTUAL_UPSTREAM_MULTIARCH_MANIFEST_PASS')
+          PY
+          docker pull --platform linux/amd64 "$IMAGE"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$IMAGE")" = 'linux/amd64'
+          WORKDIR="$(mktemp -d -p /tmp mosaic-actual-synthetic.XXXXXXXX)"
+          CONTAINER='mosaic-actual-392-public-smoke'
+          cleanup() {
+            docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          printf 'SYNTHETIC_ONLY_DO_NOT_USE_FOR_REAL_FINANCE\n' | sudo tee "$WORKDIR/ci-synthetic-only.txt" >/dev/null
+          sudo chown -R 1001:1001 "$WORKDIR"
+          docker run -d --name "$CONTAINER" \
+            --user 1001:1001 \
+            --read-only --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 128 --memory 1024m --cpus 0.50 \
+            --publish 127.0.0.1:15006:5006 \
+            --mount "type=bind,src=$WORKDIR,dst=/data" \
+            --health-cmd 'node scripts/health-check.js' \
+            --health-interval 5s --health-timeout 10s \
+            --health-retries 10 --health-start-period 20s \
+            "$IMAGE" >/dev/null
+          for attempt in $(seq 1 36); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")"
+            if [ "$state" = 'healthy' ] && curl -fsS --max-time 4 -o /dev/null http://127.0.0.1:15006/; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")" = 'healthy'
+          test "$(docker port "$CONTAINER" 5006/tcp)" = '127.0.0.1:15006'
+          test "$(sudo cat "$WORKDIR/ci-synthetic-only.txt")" = 'SYNTHETIC_ONLY_DO_NOT_USE_FOR_REAL_FINANCE'
+          docker stop -t 25 "$CONTAINER" >/dev/null
+          docker start "$CONTAINER" >/dev/null
+          for attempt in $(seq 1 36); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")"
+            if [ "$state" = 'healthy' ] && curl -fsS --max-time 4 -o /dev/null http://127.0.0.1:15006/; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")" = 'healthy'
+          test "$(sudo cat "$WORKDIR/ci-synthetic-only.txt")" = 'SYNTHETIC_ONLY_DO_NOT_USE_FOR_REAL_FINANCE'
+          echo 'MOSAIC_ACTUAL_PUBLISHED_IMAGE_SYNTHETIC_START_RESTART_PASS'
