@@ -1,0 +1,50 @@
+# OpenGym integration — source-only pilot, issue #2677
+
+Current work is **NOT** a deployed OpenGym service, Appwrite Function, healthy
+Mosaic Preview, or encrypted integration. The read-only API contract is
+synthetic-tested; actual running-instance contract is still unverified.
+
+## Trust and API
+
+Upstream openGym published v1.4.5 (November 14, 2026), tagged source
+`2d70e026effc6602f513555166a97443520f0572`. Upstream published
+`GET /api/token/me`, `GET /api/token/data/rev`,
+`GET /api/token/data`; a profile can mint a scoped `ogt_` token
+with **Workouts: See** only. The workout object schema is explicitly
+representative, not enforced; real source-version response tests are required.
+Do not copy account notes, body weight, private media, per-set loads or data
+from any other provider category.
+
+The new `opengym_activity_preview` source enforces exact normal
+Appwrite Preview project `6ae94a2100014d01f5ed` and fixed Oracle
+Appwrite identity endpoint before using the requester's Appwrite JWT.
+It only serves a **separately enrolled synthetic single owner** whose
+Appwrite JWT and OpenGym profile are checked. The Function never writes;
+it uses GET and requires only See (not Change) for Workouts, all other
+token permissions Off. Its provider origin is restricted to private
+Tailscale HTTPS port 8444 (port provisional pending verified operator
+manifest). Returns only day, revision, id/title, derived duration,
+exercise count and completed set count. No full workout or private
+notes/media leaves the broker. It is **disabled by default**.
+
+## Missing before claiming a usable Preview
+
+1. [Oracle OpenGym #394](https://github.com/carlers/mosaic-server-ops/issues/394)
+   must complete original protected CI, immutable ARM64 image digests,
+   safe host/isolation, service-specific operator, private TLS/passkeys,
+   encrypted off-host backup and synthetic restore.
+2. [Appwrite new Function provisioning #2675](https://github.com/carlers/mosaic-life-tracker/issues/2675)
+   must provision/register a new Function with separate server-side token,
+   project identity, a current signed deployment and an actual Function
+   container's private TLS reachability proof. The existing typed plugin
+   cannot provision Functions or secret variables on its own.
+3. No E2EE plaintext import: no RxDB `ActivityDocument` source migration,
+   durable Appwrite owner sync, task/diary writes or browser token. Show
+   owner-only transient data while connected and on the selected day.
+4. Exact public source CI and private protected security gates, real
+   OpenGym synthetic session shape, owner account-switch and revocation,
+   app startup/drag negative browser checks, official Preview build/alias
+   readback and one owner phone+laptop acceptance test.
+
+No privileged installation, backend, branch promotion or Production writes
+are authorized by this source branch.

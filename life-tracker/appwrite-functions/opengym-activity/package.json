@@ -1,0 +1,9 @@
+{
+  "name": "mosaic-opengym-preview",
+  "version": "0.0.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "test": "node --test main.test.cjs"
+  }
+}
