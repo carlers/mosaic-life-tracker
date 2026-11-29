@@ -48,3 +48,11 @@ notes/media leaves the broker. It is **disabled by default**.
 
 No privileged installation, backend, branch promotion or Production writes
 are authorized by this source branch.
+
+## Focused day only
+
+The Day View virtual swiper deliberately mounts neighboring dates to preload
+existing Task and Diary layout. `DayViewSheet` now passes a distinct
+`openGymFocused` gate ONLY to the active day slide. A background/inactive
+slide and backlog cannot fetch provider data; removed slides invalidate old
+in-flight results on date or account change without clearing task/Diary cache.

@@ -44,6 +44,8 @@ export interface DaySlideProps {
   emptyCategoryPrompt?: React.ReactNode;
   footerCategoryPrompt?: React.ReactNode;
   currentUserId: string;
+  /** Only the active day may contact the external provider. */
+  openGymFocused?: boolean;
   workoutPresentation?: WorkoutPresentation;
   onOpenWorkout?: (activityId: string) => void;
   sharedItems?: SharedTaskItem[];
@@ -149,6 +151,7 @@ const DaySlideContentInner: React.FC<DaySlideContentProps & DiaryNoteOwnerData> 
   emptyCategoryPrompt,
   footerCategoryPrompt,
   currentUserId,
+  openGymFocused = false,
   workoutPresentation,
   onOpenWorkout,
   sharedItems = [],
@@ -510,7 +513,7 @@ const DaySlideContentInner: React.FC<DaySlideContentProps & DiaryNoteOwnerData> 
             categoryColor="#FFBE0B" onOpen={onOpenWorkout ?? (() => undefined)}/>)}
         </React.Suspense>
       </section>}
-      {import.meta.env.VITE_APPWRITE_PROJECT_ID === '6ae94a2100014d01f5ed' &&
+      {openGymFocused && import.meta.env.VITE_APPWRITE_PROJECT_ID === '6ae94a2100014d01f5ed' &&
         import.meta.env.VITE_OPENGYM_ACTIVITY_FUNCTION_ID === 'opengym_activity_preview' &&
         !selectionMode && <React.Suspense fallback={null}>
           <LazyOpenGymDayActivity key={currentUserId + ':' + dateStr}
