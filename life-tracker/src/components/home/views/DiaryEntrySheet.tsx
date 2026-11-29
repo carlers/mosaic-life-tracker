@@ -53,11 +53,34 @@ interface DiaryEntrySheetProps {
   initialEditing?: boolean;
 }
 
+/** Mobile keyboards can occlude the caret while the Diary textarea grows in its
+ * parent scroller. Desktop hardware-keyboard editing must not forcibly follow it.
+ * A keyboard-sized VisualViewport also covers tablet/desktop touch keyboards;
+ * touch-first browsers cover cases where the layout viewport resizes as well. */
+function shouldRevealDiaryCaret(): boolean {
+  const visual = window.visualViewport;
+  const keyboardInset = visual && Math.abs(visual.scale - 1) <= 0.01
+    ? window.innerHeight - visual.height - Math.max(0, visual.offsetTop)
+    : 0;
+  const touchFirst = typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse) and (hover: none)').matches;
+  return keyboardInset > 100 || touchFirst;
+}
+
+/** Resize without losing the desktop user's manually chosen reading position.
+ * The temporary auto height can otherwise trigger scroll anchoring on long notes. */
+function resizeDiaryTextarea(page: HTMLDivElement | null, input: HTMLTextAreaElement): void {
+  const previousTop = page?.scrollTop;
+  input.style.height = 'auto';
+  input.style.height = `${input.scrollHeight}px`;
+  if (page && previousTop !== undefined && !shouldRevealDiaryCaret()) page.scrollTop = previousTop;
+}
+
 /** Measure the actual insertion line, not the bottom of an auto-sized textarea.
  * The editor's parent is the only vertical scroller; native textarea caret
  * scrolling cannot reveal lines inside an already expanded textarea. */
 function keepDiaryCaretVisible(page: HTMLDivElement | null, input: HTMLTextAreaElement | null): void {
-  if (!page || !input || document.activeElement !== input || page.clientHeight === 0) return;
+  if (!shouldRevealDiaryCaret() || !page || !input || document.activeElement !== input || page.clientHeight === 0) return;
   const style = window.getComputedStyle(input);
   const mirror = document.createElement('div');
   mirror.style.position = 'fixed';
@@ -197,6 +220,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
 
   const scheduleCaretReveal = useCallback(() => {
     cancelAnimationFrame(caretFrameRef.current);
+    if (!shouldRevealDiaryCaret()) return;
     caretFrameRef.current = requestAnimationFrame(() => {
       keepDiaryCaretVisible(writingPageRef.current, editorRef.current);
     });
@@ -207,8 +231,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
   useLayoutEffect(() => {
     if (!editing || !editorRef.current) return;
     const input = editorRef.current;
-    input.style.height = 'auto';
-    input.style.height = `${input.scrollHeight}px`;
+    resizeDiaryTextarea(writingPageRef.current, input);
     scheduleCaretReveal();
   }, [body, editing, fullEditorWidth, scheduleCaretReveal]);
   useEffect(() => {
@@ -216,8 +239,7 @@ export const DiaryEntrySheet: React.FC<DiaryEntrySheetProps> = ({
     const resize = () => {
       const input = editorRef.current;
       if (!input) return;
-      input.style.height = 'auto';
-      input.style.height = String(input.scrollHeight) + 'px';
+      resizeDiaryTextarea(writingPageRef.current, input);
       scheduleCaretReveal();
     };
     const visual = window.visualViewport;
