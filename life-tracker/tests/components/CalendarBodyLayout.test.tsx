@@ -169,7 +169,7 @@ describe('CalendarBody behavior', () => {
     try {
       daySheetState.mockClear();
       const realignCalendar = vi.fn();
-      const { getByTestId, queryByTestId, findByRole, queryByRole } = render(
+      const { getByTestId, queryByTestId, findByTestId, findByRole, queryByRole } = render(
         <CalendarBody
           viewMode="month" slides={[new Date('2026-01-01')]}
           renderStart={0} renderEnd={0} emblaRef={vi.fn()}
@@ -189,6 +189,10 @@ describe('CalendarBody behavior', () => {
       expect(motionHost.style.height).toBe('700px');
       fireEvent.transitionEnd(motionHost.firstElementChild as HTMLElement, { propertyName: 'transform' });
       expect(realignCalendar).toHaveBeenCalled();
+      // The panel shell enters before its lazy Day View editor finishes mounting.
+      // Wait for the actual editor, then verify the panel-mode state; never infer
+      // editor readiness from the shell's complementary role alone.
+      expect(await findByTestId('day-view-sheet')).toHaveAttribute('data-open', 'true');
       expect(daySheetState.mock.calls.at(-1)?.[0]).toMatchObject({
         renderMode: 'panel', isOpen: true,
       });
