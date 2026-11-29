@@ -148,6 +148,11 @@ test('Top categories retains widget height and scrolls all fifteen categories in
   // At the end of the internal list, additional wheel input must reach the
   // outer Widgets page; overscroll-contain used to trap this permanently.
   await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  // Allow Firefox APZ/compositor state to observe the programmatic inner scroll
+  // before sending a native wheel intended to chain to the outer scrollport.
+  await expect.poll(() => list.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop))
+    .toBeLessThanOrEqual(1);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.mouse.wheel(0, 240);
   await expect.poll(() => outer.evaluate(el => el.scrollTop)).toBeGreaterThan(before);
   const selector = page.getByRole('combobox', { name: 'Category history range: Last 7 days' });

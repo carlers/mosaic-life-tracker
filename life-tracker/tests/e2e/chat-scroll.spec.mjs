@@ -189,7 +189,10 @@ test('switching and reopening a conversation resets the bottom pin @firefox', as
   await open(page);
   await readHistory(page);
   await page.evaluate(() => { window.chatControl.loading(); window.chatNavigate('/messages/second'); });
-  await expect(page.getByRole('status').filter({ hasText: 'Loading messages' })).toContainText('Loading messages');
+  await expect(page.getByTestId('chat-path')).toHaveText('/messages/second');
+  // Firefox can briefly expose both exiting and entering conversation status nodes.
+  // Assert the newly active route and its last visible loading status, not a unique node.
+  await expect(page.getByRole('status').filter({ hasText: 'Loading messages' }).last()).toContainText('Loading messages');
   await page.evaluate(() => window.chatControl.load(80));
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
   await readHistory(page);
