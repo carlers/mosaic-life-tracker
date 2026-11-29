@@ -1,0 +1,110 @@
+name: Firefox Compatibility (informational)
+
+# Runs independently of Quality Gate, on its own runner, so Firefox does not
+# delay or change the required canonical-acceptance dependency chain.
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'feature/**'
+      - 'fix/**'
+      - 'perf/**'
+      - 'security/**'
+      - 'refactor/**'
+      - 'chatgpt/1009-firefox-*'
+    paths:
+      - '.github/workflows/firefox-compatibility.yml'
+      - 'life-tracker/src/**'
+      - 'life-tracker/public/**'
+      - 'life-tracker/tests/e2e/**'
+      - 'life-tracker/playwright*.mjs'
+      - 'life-tracker/package.json'
+      - 'life-tracker/package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firefox-compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firefox:
+    name: firefox-informational
+    # Pinned Playwright 1.58.2 cannot install Firefox dependencies on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: life-tracker
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: life-tracker
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore app dependencies
+        id: app-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: life-tracker/node_modules
+          key: ${{ runner.os }}-node22-focused-modules-${{ hashFiles('life-tracker/package-lock.json') }}
+      - name: Install app dependencies on cache miss
+        if: steps.app-modules-cache.outputs.cache-hit != 'true'
+        run: npm ci --prefer-offline --no-audit
+      - name: Restore pinned Playwright packages
+        id: browser-test-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: life-tracker/tests/e2e/node_modules
+          key: ${{ runner.os }}-browser-test-modules-pw1.58.2-axe4.10.2
+      - name: Install pinned Playwright packages on cache miss
+        if: steps.browser-test-modules-cache.outputs.cache-hit != 'true'
+        run: npm run test:browser:prepare
+      - name: Cache pinned Firefox binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-firefox-1.58.2
+      - name: Install Firefox and Linux dependencies
+        run: tests/e2e/node_modules/.bin/playwright install --with-deps firefox
+      - name: Start isolated local Mosaic fixture server
+        env:
+          VITE_POSTHOG_TOKEN: browser-contract-token
+          VITE_POSTHOG_HOST: https://posthog.test
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/mosaic-firefox-vite.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -kfsS https://127.0.0.1:4173/tests/e2e/interaction-contract.html >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/mosaic-firefox-vite.log
+          exit 1
+      - name: Fail closed on empty Firefox selection
+        shell: bash
+        run: |
+          listing="$(tests/e2e/node_modules/.bin/playwright test tests/e2e --config=playwright.firefox.config.mjs --project=firefox --reporter=line --grep-invert @performance --list)"
+          printf '%s\n' "$listing"
+          if ! grep -Eq '^Total: [1-9][0-9]* tests? in [1-9][0-9]* files?' <<< "$listing"; then
+            echo 'No Firefox browser contracts were discovered' >&2
+            exit 1
+          fi
+      - name: Run Firefox browser contracts
+        env:
+          MOSAIC_E2E_BASE_URL: https://127.0.0.1:4173
+        run: tests/e2e/node_modules/.bin/playwright test tests/e2e --config=playwright.firefox.config.mjs --project=firefox --reporter=line --grep-invert @performance
+      - name: Upload Firefox failure traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-failures-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: life-tracker/test-results/firefox
+          if-no-files-found: ignore
+          retention-days: 3

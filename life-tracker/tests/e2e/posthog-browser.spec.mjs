@@ -6,7 +6,7 @@ const USER_ID = 'e2e_appwrite_user';
 
 test.use({ ignoreHTTPSErrors: true });
 
-test('PostHog browser contract stays privacy-minimal across identity changes', async ({ page }) => {
+test('PostHog browser contract stays privacy-minimal across identity changes @firefox', async ({ page }) => {
   const posthogRequests = [];
 
   await page.addInitScript(

@@ -165,7 +165,7 @@ test('Calendar fits fixed navigation after reported 841px viewport height with a
   expect(await main.evaluate(el => el.scrollTop)).toBe(0);
 });
 
-test('Calendar reclaims native scroll when its route-height ancestor exceeds the visible area by 140px', async ({ page }) => {
+test('Calendar reclaims native scroll when its route-height ancestor exceeds the visible area by 140px @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1728, height: 841 });
   await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
   await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?scenario=reported`);
@@ -205,7 +205,7 @@ test('Calendar reclaims native scroll when its route-height ancestor exceeds the
 });
 
 
-test('six-month Home heatmap keeps the last row visible on wide panes and scroll-reachable on short phones', async ({ page }) => {
+test('six-month Home heatmap keeps the last row visible on wide panes and scroll-reachable on short phones @firefox', async ({ page }) => {
   const cases = [
     { width: 1728, height: 841, fitsWithoutScroll: true },
     { width: 1920, height: 1080, fitsWithoutScroll: true },

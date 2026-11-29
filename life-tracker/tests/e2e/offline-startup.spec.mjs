@@ -184,7 +184,7 @@ test('cached account renders locally while browser claims online and Appwrite is
   expect(appwriteRequests).toBeGreaterThan(0);
 });
 
-test('Login form renders while initial Appwrite session verification is pending', async ({
+test('Login form renders while initial Appwrite session verification is pending @firefox', async ({
   page,
 }) => {
   await page.addInitScript(() => {
