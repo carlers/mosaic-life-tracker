@@ -90,7 +90,7 @@ jobs:
       - name: Fail closed on empty Firefox selection
         shell: bash
         run: |
-          listing="$(tests/e2e/node_modules/.bin/playwright test tests/e2e --config=playwright.firefox.config.mjs --project=firefox --reporter=line --grep-invert @performance -- --list)"
+          listing="$(tests/e2e/node_modules/.bin/playwright test tests/e2e --config=playwright.firefox.config.mjs --project=firefox --reporter=line --grep-invert @performance --list)"
           printf '%s\n' "$listing"
           if ! grep -Eq '^Total: [1-9][0-9]* tests? in [1-9][0-9]* files?' <<< "$listing"; then
             echo 'No Firefox browser contracts were discovered' >&2
