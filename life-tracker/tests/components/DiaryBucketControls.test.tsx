@@ -229,7 +229,12 @@ describe('Diary and Bucket controls', () => {
     });
     fireEvent.keyDown(window, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Offline save failed'));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    // The parent editor is inert under the confirmation: assert the prompt's
+    // own error, not an accessibility-hidden alert in the underlying sheet.
+    const message = screen.getByText('Save your diary changes before leaving, or discard them.');
+    await waitFor(() => expect(message.closest('[role="dialog"]')?.querySelector('[role="alert"]'))
+      .toHaveTextContent('Offline save failed'));
     expect(screen.getByRole('textbox', { name: 'Diary text', hidden: true }))
       .toHaveValue('Draft must survive failed save');
     expect(onClose).not.toHaveBeenCalled();
@@ -251,17 +256,12 @@ describe('Diary and Bucket controls', () => {
     expect(discardClose).toHaveBeenCalledTimes(1);
   });
 
-  it('mobile Save is unavailable when an existing entry is edited to empty', () => {
+  it('mobile Save is unavailable for whitespace-only unsaved content', () => {
     emulateTouchFirstDevice();
-    const entry = {
-      id: 'existing', userId: 'owner', date: '2026-11-02', content: 'Original',
-      emoji: '', photos: '[]', visibility: 'private' as const, isDeleted: false,
-      createdAt: '2026-11-02T00:00:00Z', updatedAt: '2026-11-02T00:00:00Z',
-    };
-    render(<DiaryEntrySheet isOpen date="2026-11-02" author="Me" entry={entry}
-      initialEditing onClose={vi.fn()} onSave={vi.fn(async () => undefined)} />);
+    render(<DiaryEntrySheet isOpen date="2026-11-02" author="Me"
+      onClose={vi.fn()} onSave={vi.fn(async () => undefined)} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Diary text' }), {
-      target: { value: '' },
+      target: { value: '   ' },
     });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
