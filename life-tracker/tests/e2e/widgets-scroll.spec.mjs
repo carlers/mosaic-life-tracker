@@ -67,7 +67,7 @@ for (const viewport of [{ width: 412, height: 700 }, { width: 1600, height: 640 
 }
 
 for (const viewport of [{ width: 412, height: 750 }, { width: 1440, height: 810 }]) {
-  test('Widgets page uses a real vertical scrollport and reaches the last widget at ' + viewport.width, async ({ page }) => {
+  test('Widgets page uses a real vertical scrollport and reaches the last widget at ' + viewport.width + ' @firefox', async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
     const scroll = page.getByTestId('widgets-slide-scrollport');

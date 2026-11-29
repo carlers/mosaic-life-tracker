@@ -300,7 +300,7 @@ test('task and category rows stay in phase with divider motion rather than easin
   await expect(panel).not.toHaveAttribute('data-day-panel-resizing', 'true');
 });
 
-test('inactive neighboring Todo person never portals an extra Day View when switching views', async ({ page }) => {
+test('inactive neighboring Todo person never portals an extra Day View when switching views @firefox', async ({ page }) => {
   test.setTimeout(65000);
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00Z'));
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?inactivePanelProbe=1`);
