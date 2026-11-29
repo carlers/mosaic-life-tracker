@@ -5280,6 +5280,18 @@
       "title": "Merge pull request #2686 from carlers/fix/2679-diary-desktop-scroll-v01560-20261129",
       "notes": "- fix(#2679,#2684): promote owner-accepted v0.156.1 Diary editor to dev\n- Desktop: long-entry edits no longer forcibly reposition the cursor by scrolling. Mobile: exiting unsaved Diary via Back or Close presents Discard left / Save right; nested backdrop or swipe-down dismisses confirmation without losing draft. Preserve mobile keyboard caret visibility, normal Diary backdrop autosave, desktop Cancel/Discard, and all existing storage/error behavior.\n- Owner approved stable Preview→dev only on 2026-11-29. Source b81f83c4e92c5e35609f2b58f54a284a13a9d222 passed full canonical Quality Gate #46268484765 and Vercel Preview READY dpl_3DAEC5FBxF4HjKvq8M1vUrC7Nyzs. Promotion PR #2686 preflight SUCCESS #46270177327. Preserve unchanged v0.156.1 source tree, Appwrite Preview only, no main/Production.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/9f7e86aee792bf045818cd8c761f45b4969419eb"
+    },
+    {
+      "id": "preview:3fe16b3651d12015a83b737e385292b8efef5ab9",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "feature/2682-drift-audit-dev-ready-20261129",
+      "sha": "3fe16b3651d12015a83b737e385292b8efef5ab9",
+      "lineageId": "3fe16b3651d12015a83b737e385292b8efef5ab9",
+      "recordedAt": "2026-11-29T14:15:52.518Z",
+      "title": "chore(#2682): enable exact audit stable Preview in Vercel denylist",
+      "notes": "- Explicitly allow only feature/2682-drift-audit-dev-ready-20261129, leaving wildcard feature and AI task branches disabled. No production deployment target or backend changes. Refs #2682",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/3fe16b3651d12015a83b737e385292b8efef5ab9"
     }
   ]
 }
