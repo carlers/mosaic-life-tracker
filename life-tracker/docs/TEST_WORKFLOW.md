@@ -90,6 +90,10 @@ Firefox's desktop browser context. The CI workflow verifies that test discovery
 returns a nonzero count before executing and uploads failure artifacts/traces.
 The canonical `test:browser-contract` command is unchanged: selected cases run
 under Chromium there as before. Performance probes stay excluded.
+The separate nested Top Categories scroll-chaining Firefox discrepancy is tracked
+in [#2691](https://github.com/carlers/mosaic-life-tracker/issues/2691), and is
+**not** claimed as passing Firefox coverage. The initial Firefox suite instead
+reuses the existing Widgets outer-viewport scrolling contracts.
 
 Do not tag Chromium-CDP touch injection, Android user-agent, `isMobile: true`
 or visual-keyboard simulation tests without a separate Firefox-compatible fixture.

@@ -67,7 +67,7 @@ for (const viewport of [{ width: 412, height: 700 }, { width: 1600, height: 640 
 }
 
 for (const viewport of [{ width: 412, height: 750 }, { width: 1440, height: 810 }]) {
-  test('Widgets page uses a real vertical scrollport and reaches the last widget at ' + viewport.width, async ({ page }) => {
+  test('Widgets page uses a real vertical scrollport and reaches the last widget at ' + viewport.width + ' @firefox', async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
     const scroll = page.getByTestId('widgets-slide-scrollport');
@@ -95,7 +95,7 @@ for (const viewport of [{ width: 412, height: 750 }, { width: 1440, height: 810 
   });
 }
 
-test('Top categories retains widget height and scrolls all fifteen categories internally @firefox', async ({ page }) => {
+test('Top categories retains widget height and scrolls all fifteen categories internally', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
   const category = page.getByRole('region', { name: 'Heaviest categories, last seven days' });
@@ -148,11 +148,6 @@ test('Top categories retains widget height and scrolls all fifteen categories in
   // At the end of the internal list, additional wheel input must reach the
   // outer Widgets page; overscroll-contain used to trap this permanently.
   await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  // Allow Firefox APZ/compositor state to observe the programmatic inner scroll
-  // before sending a native wheel intended to chain to the outer scrollport.
-  await expect.poll(() => list.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop))
-    .toBeLessThanOrEqual(1);
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.mouse.wheel(0, 240);
   await expect.poll(() => outer.evaluate(el => el.scrollTop)).toBeGreaterThan(before);
   const selector = page.getByRole('combobox', { name: 'Category history range: Last 7 days' });
