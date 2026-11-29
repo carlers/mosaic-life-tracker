@@ -68,3 +68,5 @@ The user may recheck or revoke in OpenGym; there is no false client-side
 Connect/Disconnect button until reviewed owner enrollment/revoke operators
 exist. The Feature remains disabled unless the exact Vercel Preview flag,
 real Function, protected synthetic credentials and private HTTPS are proven.
+
+The pinned upstream v1.4.5 [api/tokens.js](https://github.com/DuarteSantos8/openGym/blob/2d70e026effc6602f513555166a97443520f0572/api/tokens.js) issues exactly 256-bit random tokens with `ogt_` + **43 base64url characters**. The Function enforces this exact shape before any credential-bearing request, and its native streaming reader refuses more than 384,000 raw response bytes (not merely trusting Content-Length) and aborts oversized responses before full buffering.

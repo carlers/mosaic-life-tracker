@@ -1,7 +1,7 @@
 'use strict';const {test}=require('node:test'),a=require('node:assert/strict'),run=require('./main');
 const env={APPWRITE_FUNCTION_PROJECT_ID:'6ae94a2100014d01f5ed',APPWRITE_FUNCTION_API_ENDPOINT:'https://129-221-244-67.sslip.io/v1',
  MOSAIC_OPENGYM_PREVIEW_ENABLED:'true',OPENGYM_ORIGIN:'https://gym.synthetic-tailnet.ts.net:8444',
- OPENGYM_PILOT_USER_ID:'owner',OPENGYM_PILOT_PROFILE_ID:'profile',OPENGYM_READ_TOKEN:'ogt_abcdefghijklmnopqrstuvwxyz0123456789'};
+ OPENGYM_PILOT_USER_ID:'owner',OPENGYM_PILOT_PROFILE_ID:'profile',OPENGYM_READ_TOKEN:'ogt_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG'};
 const w={id:'w-01',d:'2026-11-29',name:'Push',start:1795942800000,end:1795946400000,
  entries:[{sets:[{done:true,w:100,r:10},{done:false}]}],notes:'PRIVATE',bw:80,media:['PRIVATE_IMAGE']};
 async function execute(body={action:'day',day:'2026-11-29'},options={}){
@@ -80,4 +80,24 @@ test('status checks identity and narrow permission without reading workout detai
  const invalid=await execute({action:'status',day:'2026-11-29'});
  a.equal(invalid.code,400);
  a.equal(invalid.calls.length,1);
+});
+
+test('rejects a streaming oversized provider response before buffering it in full',async()=>{
+  let n=0,cancelled=false;
+  const r=await execute(undefined,{fetchImpl:async()=>{
+    if(++n===1)return {ok:true,status:200,headers:{get:()=>null},
+      text:async()=>JSON.stringify({$id:'owner'})};
+    const stream=new ReadableStream({
+      start(controller){
+        controller.enqueue(new Uint8Array(384001));
+      },
+      cancel(){cancelled=true;},
+    });
+    return {ok:true,status:200,headers:{get:()=>null},body:stream,
+      text:async()=>{throw Error('unbounded text() must not be called');}};
+  }});
+  a.equal(r.code,502);
+  a.equal(n,2);
+  a.equal(cancelled,true);
+  a.deepEqual(r.body,{error:'OpenGym temporarily unavailable'});
 });

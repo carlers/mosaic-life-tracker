@@ -14,7 +14,27 @@ async function read(url,headers,fetcher){
  if(r.status===401||r.status===403)throw Error('unauthorized');if(r.status===429)throw Error('rate');
  if(!r.ok)throw Error('upstream');
  const length=r.headers?.get?.('content-length');if(length&&Number(length)>384000)throw Error('size');
- const s=await r.text();if(s.length>384000)throw Error('size');
+ let s;
+ // Native fetch streams rather than reading an unbounded response into memory.
+ if(r.body && typeof r.body.getReader==='function'){
+  const reader=r.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+  const chunks=[];let bytes=0;
+  try{
+   for(;;){
+    const part=await reader.read();
+    if(part.done)break;
+    if(!(part.value instanceof Uint8Array))throw Error('size');
+    bytes+=part.value.byteLength;
+    if(bytes>384000){await reader.cancel();throw Error('size');}
+    chunks.push(decoder.decode(part.value,{stream:true}));
+   }
+   s=chunks.join('')+decoder.decode();
+  }finally{reader.releaseLock();}
+ }else{
+  // Synthetic test stubs can supply text() without the native response stream.
+  s=await r.text();
+ }
+ if(s.length>384000)throw Error('size');
  try{return JSON.parse(s);}catch{throw Error('json');}
 }
 function readonly(scopes){return scopes&&typeof scopes==='object'&&!Array.isArray(scopes)&&scopes.workouts==='view'
@@ -46,7 +66,7 @@ async function run({req,res},deps={}){
   ||!(b.action==='day'?dayOK(b.day):b.action==='status'&&!Object.prototype.hasOwnProperty.call(b,'day')))
   return respond(res,400,{error:'Invalid request'});
  const origin=originOK(env.OPENGYM_ORIGIN),token=env.OPENGYM_READ_TOKEN;
- if(!origin||typeof token!=='string'||!/^ogt_[A-Za-z0-9_-]{24,256}$/.test(token)||!env.OPENGYM_PILOT_PROFILE_ID)
+ if(!origin||typeof token!=='string'||!/^ogt_[A-Za-z0-9_-]{43}$/.test(token)||!env.OPENGYM_PILOT_PROFILE_ID)
   return respond(res,503,{error:'OpenGym connection unavailable'});
  const headers={Authorization:'Bearer '+token,Accept:'application/json'};
  try{
