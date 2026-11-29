@@ -208,6 +208,43 @@ test('Diary typing keeps the actual caret reachable in the keyboard-sized writin
   await expect(dialog).toHaveCSS('height', '760px');
 });
 
+
+test('Mobile Diary Back presents Discard/Save; dismissing the prompt cancels and leaves Back armed', async ({ page }) => {
+  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryMobileExitProbe=1`);
+  const editor = page.getByRole('textbox', { name: 'Diary text' });
+  await expect(editor).toBeVisible();
+  await editor.fill('Long mobile draft that must survive canceling the prompt');
+  await page.evaluate(() => window.history.back());
+  await expect(page.getByText('Save changes?')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+
+  // The nested sheet's backdrop (not the parent's) is the Cancel gesture.
+  await page.getByTestId('bottom-sheet-backdrop').last().click({ position: { x: 6, y: 6 } });
+  await expect(page.getByText('Save changes?')).toHaveCount(0);
+  await expect(editor).toHaveValue('Long mobile draft that must survive canceling the prompt');
+  await expect(page.getByTestId('diary-mobile-saves')).toHaveText('0');
+  await expect(page.getByTestId('diary-mobile-closes')).toHaveText('0');
+
+  // A second real browser Back must still be consumed by the underlying Diary.
+  await page.evaluate(() => window.history.back());
+  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByTestId('diary-mobile-saves')).toHaveText('1');
+  await expect(page.getByTestId('diary-mobile-closes')).toHaveText('1');
+  await expect(editor).toHaveCount(0);
+
+  await page.getByTestId('diary-mobile-reopen').click();
+  await expect(editor).toBeVisible();
+  await editor.fill('Discard this instead');
+  await page.evaluate(() => window.history.back());
+  await expect(page.getByRole('button', { name: 'Discard' })).toBeVisible();
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByTestId('diary-mobile-closes')).toHaveText('2');
+  await expect(page.getByTestId('diary-mobile-saves')).toHaveText('1');
+});
+
 test('Diary preserves its portal through an animated close and releases on completion', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryExitProbe=1`);
   const open = page.getByTestId('diary-exit-open');
