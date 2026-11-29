@@ -24,7 +24,6 @@ import {
   Search,
 } from 'lucide-react';
 import { BottomSheet } from '../components/ui/BottomSheet';
-import { APPWRITE_PROJECT_ID } from '../lib/appwriteConfig';
 const OpenGymSettingsSheet = React.lazy(() => import('../components/modals/OpenGymSettingsSheet'));
 const WorkoutCsvImportSheet = React.lazy(() => import('../components/modals/WorkoutCsvImportSheet'));
 const WorkoutHistorySheet = React.lazy(() => import('../components/modals/WorkoutHistorySheet'));
@@ -91,7 +90,7 @@ export const SettingsPage: React.FC<{ previewPathname?: string }> = ({ previewPa
   const [isWorkoutCsvImportOpen, setIsWorkoutCsvImportOpen] = useState(false);
   const [isWorkoutHistoryOpen, setIsWorkoutHistoryOpen] = useState(false);
   const [isOpenGymSettingsOpen, setIsOpenGymSettingsOpen] = useState(false);
-  const showOpenGym = APPWRITE_PROJECT_ID === '6ae94a2100014d01f5ed' &&
+  const showOpenGym = import.meta.env.VITE_APPWRITE_PROJECT_ID === '6ae94a2100014d01f5ed' &&
     import.meta.env.VITE_OPENGYM_ACTIVITY_FUNCTION_ID === 'opengym_activity_preview';
   // Lazy-load each workout sheet on first use; retain the portal through its exit.
   const [workoutCsvImportMounted, setWorkoutCsvImportMounted] = useState(false);
