@@ -5316,6 +5316,18 @@
       "title": "test(firefox): triple portable browser coverage without slowing canonical CI (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/3998e8d980b424e6144cda74db14bca0d0b59b72"
+    },
+    {
+      "id": "preview:84855499219de9d58fac7d2a951f8136c94dd58f",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "84855499219de9d58fac7d2a951f8136c94dd58f",
+      "lineageId": "84855499219de9d58fac7d2a951f8136c94dd58f",
+      "recordedAt": "2026-11-30T15:02:28.321Z",
+      "title": "test(firefox): expand independent compatibility sample to 48 cases (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/84855499219de9d58fac7d2a951f8136c94dd58f"
     }
   ]
 }
