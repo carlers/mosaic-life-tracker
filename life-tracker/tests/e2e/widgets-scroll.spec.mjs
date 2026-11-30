@@ -22,7 +22,7 @@ async function positionGripAboveNav(page, scrollport, grip) {
 
 
 for (const viewport of [{ width: 412, height: 700 }, { width: 1600, height: 640 }]) {
-  test('Widgets Swiper ignores late relative CSS and remains a bounded native scroll viewport at ' + viewport.width, async ({ page }) => {
+  test('Widgets Swiper ignores late relative CSS and remains a bounded native scroll viewport at ' + viewport.width + ' @firefox', async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
     const host = page.locator('[data-mosaic-tour="calendar"]');
