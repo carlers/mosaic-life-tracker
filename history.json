@@ -5304,6 +5304,18 @@
       "title": "ci(vercel): enable source-pinned Firefox Preview delivery (#1009)",
       "notes": "- Allow only refactor/1009-firefox-ci-clean-20261129 to receive ordinary Vercel Git Preview deployments while retaining default-deny on wildcard and all other refs. Unblocks exact-SHA READY Preview gate for owner-authorized promotion to dev. Focused task checks passed; no app/version/backend/Production changes.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/c88c715ac0d497d125d77bda56f91924164c763f"
+    },
+    {
+      "id": "preview:3998e8d980b424e6144cda74db14bca0d0b59b72",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-expansion-20261130",
+      "sha": "3998e8d980b424e6144cda74db14bca0d0b59b72",
+      "lineageId": "3998e8d980b424e6144cda74db14bca0d0b59b72",
+      "recordedAt": "2026-11-30T12:31:00.467Z",
+      "title": "test(firefox): triple portable browser coverage without slowing canonical CI (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/3998e8d980b424e6144cda74db14bca0d0b59b72"
     }
   ]
 }
