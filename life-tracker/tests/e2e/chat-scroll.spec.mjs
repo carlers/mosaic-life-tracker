@@ -68,7 +68,7 @@ for (const { viewport, width } of [
   { viewport: { width: 1440, height: 900 }, width: 'comfortable' },
   { viewport: { width: 1440, height: 900 }, width: 'wide' },
 ]) {
-  test(`chat edge swipe reveals Messages in ${width} mode while bubble swipes stay chat-owned`, async ({ page }) => {
+  test(`chat edge swipe reveals Messages in ${width} mode while bubble swipes stay chat-owned @firefox`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await open(page, width);
 

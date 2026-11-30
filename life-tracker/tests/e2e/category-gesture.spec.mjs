@@ -115,7 +115,7 @@ test('touch: held category label never selects text or opens the native callout'
 test.describe('desktop category pointer lock and visual lift', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('dragged pill stays beneath Windows-style mouse pointer through variable-height swaps', async ({ page }) => {
+  test('dragged pill stays beneath Windows-style mouse pointer through variable-height swaps @firefox', async ({ page }) => {
     await page.goto(URL);
     const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
     const button = page.getByRole('button', { name: 'Add a task to Work' });
@@ -244,7 +244,7 @@ test.describe('category actions above sibling category sections', () => {
 test.describe('full-width category pill hit area', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('mouse hold from the stretched blank label opens Edit and then drags; plus remains click-only', async ({ page }) => {
+  test('mouse hold from the stretched blank label opens Edit and then drags; plus remains click-only @firefox', async ({ page }) => {
     await page.goto(URL);
     await page.getByTestId('toggle-full-width-category-pills').click();
 
@@ -308,7 +308,7 @@ test.describe('full-width category pill hit area', () => {
 test.describe('centered full-width category text', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('centers text across the whole pill and preserves long-press pointer-locked dragging', async ({ page }) => {
+  test('centers text across the whole pill and preserves long-press pointer-locked dragging @firefox', async ({ page }) => {
     await page.goto(URL);
     await page.getByTestId('toggle-full-width-category-pills').click();
     await page.getByTestId('toggle-full-width-category-text-alignment').click();

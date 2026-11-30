@@ -98,6 +98,12 @@ and wallpaper shell ownership. Firefox CI uses two parallel workers **only in
 its independent informational job**; required Chromium admission, job shards,
 and canonical dependencies remain unchanged. Report actual Firefox runner and
 critical-path durations from exact-SHA Actions; never infer them from test count.
+The subsequent #1009 cross-engine wave extends the *same* independent Firefox
+selection with Chat edge ownership, native full-month Calendar scrolling,
+prewarmed period navigation, floating dock behavior, widgets viewport
+containment, and desktop category pointer lock; it does **not** add Chromium
+browser tests, required CI dependencies, or real mobile Firefox support.
+Do not claim a steady-state wall-time budget without repeated exact-SHA runs.
 The separate nested Top Categories scroll-chaining Firefox discrepancy is tracked
 in [#2691](https://github.com/carlers/mosaic-life-tracker/issues/2691), and is
 **not** claimed as passing Firefox coverage. The initial Firefox suite instead

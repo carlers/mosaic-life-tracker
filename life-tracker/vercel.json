@@ -16,6 +16,7 @@
       "perf/*": false,
       "security/*": false,
       "refactor/*": false,
+      "refactor/1009-firefox-wave2-20261130": true,
       "refactor/1009-firefox-expansion-20261130": true,
       "refactor/1009-firefox-ci-clean-20261129": true,
       "chatgpt/*": false,

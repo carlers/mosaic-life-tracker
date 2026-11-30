@@ -13,7 +13,7 @@ for (const viewport of [
   { width: 412, height: 915 },
 ]) {
   for (const zoom of ['default', 'zoom']) {
-    test(`full Home Calendar ${viewport.width}px ${zoom} reaches final week by wheel input`, async ({ page }) => {
+    test(`full Home Calendar ${viewport.width}px ${zoom} reaches final week by wheel input @firefox`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
       await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?mode=${zoom}`);
@@ -353,7 +353,7 @@ test('compact year trackpad changes by one full year @firefox', async ({ page })
   await expect(overview.getByRole('button')).toHaveCount(12);
 });
 
-test('compact six-month drag follows the pointer with a visible adjacent period, settles and springs back', async ({ page }) => {
+test('compact six-month drag follows the pointer with a visible adjacent period, settles and springs back @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 980, height: 780 });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact');
   const overview = page.getByTestId('compact-activity-overview');
@@ -475,7 +475,7 @@ test('touchscreen compact six-month paging follows a finger without treating a p
   await expect(page.getByTestId('compact-activity-next')).toHaveCount(1);
 });
 
-test('both neighboring year grids are fully prepared before pointerdown and do not mount during dense glass swipes', async ({ page }) => {
+test('both neighboring year grids are fully prepared before pointerdown and do not mount during dense glass swipes @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact&mode=year&dense=true&glass=soft');
   const overview = page.getByTestId('compact-activity-overview');
@@ -516,7 +516,7 @@ test('both neighboring year grids are fully prepared before pointerdown and do n
   await page.evaluate(() => window.__compactObserver?.disconnect());
 });
 
-test('six-month and year header arrows animate the prepared grids instead of teleporting', async ({ page }) => {
+test('six-month and year header arrows animate the prepared grids instead of teleporting @firefox', async ({ page }) => {
   for (const mode of ['half-year', 'year']) {
     await page.setViewportSize({ width: 1200, height: 780 });
     await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact' +
@@ -635,7 +635,7 @@ test('split-screen Home heatmap can reach all six months without the outer page 
   expect(await main.evaluate(el => el.scrollTop), 'Home must not be a second scroll owner').toBe(0);
 });
 
-test('phone Home swiper has a bounded internal scroll area with outer page locked', async ({ page }) => {
+test('phone Home swiper has a bounded internal scroll area with outer page locked @firefox', async ({ page }) => {
   const url = BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact';
   // A full-height phone may fit its three mini-month rows with no scroll
   // distance at all. A shorter phone must scroll the same rows above the nav.
@@ -705,7 +705,7 @@ test('six-month months remain large and scroll to the last row on a short deskto
 });
 
 
-test('floating dock drag keeps Calendar geometry stable until release and restores usable scroll', async ({ page }) => {
+test('floating dock drag keeps Calendar geometry stable until release and restores usable scroll @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
   await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?floating=1`);
