@@ -6,10 +6,18 @@
       "main": true,
       "dev": true,
       "feature/*": false,
+      "feature/2682-drift-audit-dev-ready-20261129": true,
+      "feature/1854-timeline-dev-reconcile-v01391-20261123": true,
+      "feature/2316-calendar-filter-dev-integrated-v01330-20261123": true,
+      "perf/2246-dev-reconcile-v01390-r2-20261123": true,
+      "feature/1867-multidiary-dev-reconcile-v01250-20261122": true,
       "fix/*": false,
+      "fix/2679-diary-desktop-scroll-v01560-20261129": true,
       "perf/*": false,
       "security/*": false,
       "refactor/*": false,
+      "refactor/1009-firefox-expansion-20261130": true,
+      "refactor/1009-firefox-ci-clean-20261129": true,
       "chatgpt/*": false,
       "codex/*": false
     }

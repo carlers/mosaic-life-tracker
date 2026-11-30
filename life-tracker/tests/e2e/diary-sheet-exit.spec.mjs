@@ -208,6 +208,43 @@ test('Diary typing keeps the actual caret reachable in the keyboard-sized writin
   await expect(dialog).toHaveCSS('height', '760px');
 });
 
+
+test('Mobile Diary Back presents Discard/Save; dismissing the prompt cancels and leaves Back armed', async ({ page }) => {
+  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryMobileExitProbe=1`);
+  const editor = page.getByRole('textbox', { name: 'Diary text' });
+  await expect(editor).toBeVisible();
+  await editor.fill('Long mobile draft that must survive canceling the prompt');
+  await page.evaluate(() => window.history.back());
+  await expect(page.getByText('Save changes?')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+
+  // The nested sheet's backdrop (not the parent's) is the Cancel gesture.
+  await page.getByTestId('bottom-sheet-backdrop').last().click({ position: { x: 6, y: 6 } });
+  await expect(page.getByText('Save changes?')).toHaveCount(0);
+  await expect(editor).toHaveValue('Long mobile draft that must survive canceling the prompt');
+  await expect(page.getByTestId('diary-mobile-saves')).toHaveText('0');
+  await expect(page.getByTestId('diary-mobile-closes')).toHaveText('0');
+
+  // A second real browser Back must still be consumed by the underlying Diary.
+  await page.evaluate(() => window.history.back());
+  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByTestId('diary-mobile-saves')).toHaveText('1');
+  await expect(page.getByTestId('diary-mobile-closes')).toHaveText('1');
+  await expect(editor).toHaveCount(0);
+
+  await page.getByTestId('diary-mobile-reopen').click();
+  await expect(editor).toBeVisible();
+  await editor.fill('Discard this instead');
+  await page.evaluate(() => window.history.back());
+  await expect(page.getByRole('button', { name: 'Discard' })).toBeVisible();
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByTestId('diary-mobile-closes')).toHaveText('2');
+  await expect(page.getByTestId('diary-mobile-saves')).toHaveText('1');
+});
+
 test('Diary preserves its portal through an animated close and releases on completion', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryExitProbe=1`);
   const open = page.getByTestId('diary-exit-open');
@@ -284,7 +321,48 @@ for (const mode of ['todo', 'diary']) {
 test.describe('Diary editor width within the sheet', () => {
   test.use({ isMobile: false, hasTouch: false, viewport: { width: 1440, height: 900 } });
 
-  test('Fill sheet expands the real textbox and preserves global BottomSheet width', async ({ page }) => {
+  test('Typing in a long desktop Diary entry preserves its manually chosen scroll position @firefox', async ({ page }) => {
+    await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryWidthProbe=1`);
+    const editor = page.getByRole('textbox', { name: 'Diary text' });
+    const writingPage = page.getByTestId('diary-writing-page');
+    const longText = Array.from({ length: 60 }, (_, i) =>
+      `Paragraph ${i}: a detailed diary note that wraps across the width of the desktop editor.`
+    ).join('\n\n');
+    await editor.fill(longText);
+    await expect.poll(() => writingPage.evaluate(el => el.scrollHeight - el.clientHeight))
+      .toBeGreaterThan(800);
+
+    const middle = longText.indexOf('Paragraph 30') + 'Paragraph 30'.length;
+    await editor.evaluate((input, index) => {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(index, index);
+    }, middle);
+    await writingPage.evaluate(el => {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    });
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const before = await writingPage.evaluate(el => el.scrollTop);
+
+    await page.keyboard.insertText('X');
+    await expect(editor).toHaveValue(longText.slice(0, middle) + 'X' + longText.slice(middle));
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(Math.abs((await writingPage.evaluate(el => el.scrollTop)) - before))
+      .toBeLessThanOrEqual(2);
+
+    await page.keyboard.press('Backspace');
+    await expect(editor).toHaveValue(longText);
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(Math.abs((await writingPage.evaluate(el => el.scrollTop)) - before))
+      .toBeLessThanOrEqual(2);
+
+    await writingPage.evaluate(el => { el.scrollTop += 100; });
+    expect(await writingPage.evaluate(el => el.scrollTop)).toBeGreaterThan(before + 70);
+  });
+
+  test('Fill sheet expands the real textbox and preserves global BottomSheet width @firefox', async ({ page }) => {
     await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryWidthProbe=1`);
     const sheet = page.getByRole('dialog');
     const textbox = page.getByRole('textbox', { name: 'Diary text' });

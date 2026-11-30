@@ -12,10 +12,18 @@ interface ConfirmSheetProps {
   confirmLabel?: string;
   /** Cancel button label. Defaults to `'Cancel'`. */
   cancelLabel?: string;
+  /** Optional left action distinct from dismissing this confirmation sheet. */
+  onCancel?: () => void;
+  /** Show a destructive left action (e.g. Discard) without changing the right button. */
+  cancelDestructive?: boolean;
+  /** Disable the right action without disabling dismissal or the left action. */
+  confirmDisabled?: boolean;
+  /** Keep asynchronous save errors visible above confirmation actions. */
+  error?: string;
   /**
    * Renders the confirm button in the destructive red style. Use for
-   * delete / unsend / block actions. The cancel button is always the
-   * neutral `bg-[#2A2A2A]` treatment.
+   * delete / unsend / block actions. The left button stays neutral unless
+   * a caller explicitly supplies a destructive cancel action.
    */
   destructive?: boolean;
   /** In-flight state: shows a spinner inside the confirm button. */
@@ -28,7 +36,7 @@ interface ConfirmSheetProps {
 /**
  * Canonical destructive-action confirmation sheet (docs/PROJECT_REFERENCE.md §13).
  * Replaces the copy-pasted nested locked `BottomSheet` with a
- * `[Cancel | Confirm]` footer that appears in DayViewSheet,
+ * two-action footer (normally `[Cancel | Confirm]`) used in DayViewSheet,
  * CategoryManagerSheet, and ChatPage.
  *
  * Always rendered as a locked sheet over the parent (the parent passes
@@ -44,6 +52,10 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
   message,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
+  onCancel,
+  cancelDestructive = false,
+  confirmDisabled = false,
+  error,
   destructive = false,
   isProcessing = false,
   processingLabel,
@@ -62,19 +74,20 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
         <p className="text-gray-300 text-sm text-center mb-6 leading-relaxed">
           {message}
         </p>
+        {error && <p role="alert" className="text-sm text-red-400 text-center mb-4">{error}</p>}
         <div className="flex gap-3">
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCancel ?? onClose}
             disabled={isProcessing}
-            className="flex-1 py-3 bg-[#2A2A2A] rounded-xl text-white font-medium hover:bg-[#333333] transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className={`flex-1 py-3 rounded-xl text-white font-medium transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${cancelDestructive ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2A2A2A] hover:bg-[#333333]'}`}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            disabled={isProcessing}
+            disabled={isProcessing || confirmDisabled}
             className={`flex-1 py-3 rounded-xl font-medium transition-colors disabled:opacity-50 flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
               destructive
                 ? 'bg-red-600 hover:bg-red-700 text-white'
