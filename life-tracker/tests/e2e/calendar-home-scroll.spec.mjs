@@ -475,7 +475,7 @@ test('touchscreen compact six-month paging follows a finger without treating a p
   await expect(page.getByTestId('compact-activity-next')).toHaveCount(1);
 });
 
-test('both neighboring year grids are fully prepared before pointerdown and do not mount during dense glass swipes @firefox', async ({ page }) => {
+test('both neighboring year grids are fully prepared before pointerdown and do not mount during dense glass swipes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact&mode=year&dense=true&glass=soft');
   const overview = page.getByTestId('compact-activity-overview');
