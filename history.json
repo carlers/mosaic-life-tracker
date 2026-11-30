@@ -5292,6 +5292,18 @@
       "title": "chore(#2682): enable exact audit stable Preview in Vercel denylist",
       "notes": "- Explicitly allow only feature/2682-drift-audit-dev-ready-20261129, leaving wildcard feature and AI task branches disabled. No production deployment target or backend changes. Refs #2682",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/3fe16b3651d12015a83b737e385292b8efef5ab9"
+    },
+    {
+      "id": "preview:c88c715ac0d497d125d77bda56f91924164c763f",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-ci-clean-20261129",
+      "sha": "c88c715ac0d497d125d77bda56f91924164c763f",
+      "lineageId": "c88c715ac0d497d125d77bda56f91924164c763f",
+      "recordedAt": "2026-11-30T10:48:48.085Z",
+      "title": "ci(vercel): enable source-pinned Firefox Preview delivery (#1009)",
+      "notes": "- Allow only refactor/1009-firefox-ci-clean-20261129 to receive ordinary Vercel Git Preview deployments while retaining default-deny on wildcard and all other refs. Unblocks exact-SHA READY Preview gate for owner-authorized promotion to dev. Focused task checks passed; no app/version/backend/Production changes.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/c88c715ac0d497d125d77bda56f91924164c763f"
     }
   ]
 }
