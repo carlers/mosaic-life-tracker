@@ -216,7 +216,7 @@ for (const height of ['grid', 'screen']) {
 }
 
 for (const side of ['left', 'right']) {
-  test(`switching the ${side} panel from full screen to calendar height does not retain excess height`, async ({ page }) => {
+  test(`switching the ${side} panel from full screen to calendar height does not retain excess height @firefox`, async ({ page }) => {
     await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?splitPanelProbe=screen&side=${side}`);
     const viewport = page.locator('[data-route-swipe-horizontal-owner="true"]');
     await expect(viewport).toBeVisible();

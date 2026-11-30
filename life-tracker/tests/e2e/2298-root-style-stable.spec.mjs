@@ -47,7 +47,7 @@ test('no app-root wallpaper/material/floating-nav descendant :has dependencies r
   expect(css).toContain("[data-calendar-wallpaper]:has(");
 });
 
-test('stable shell markers preserve wallpaper, glass and floating navigation style conditions', async ({ page }) => {
+test('stable shell markers preserve wallpaper, glass and floating navigation style conditions @firefox', async ({ page }) => {
   await visit(page);
   const getState = () => page.evaluate(() => {
     const owner = document.getElementById('owner');

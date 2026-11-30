@@ -207,7 +207,7 @@ test('desktop drop saves the projected order only on release', async ({ page }) 
 test.describe('category actions above sibling category sections', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('held pill menu stays clickable when it overlaps the following transformed row', async ({ page }) => {
+  test('held pill menu stays clickable when it overlaps the following transformed row @firefox', async ({ page }) => {
     await page.goto(URL);
     // A short category makes the menu overlap the next category's stacking
     // context, which previously covered the lower menu buttons.
@@ -291,7 +291,7 @@ test.describe('full-width category pill hit area', () => {
     await page.mouse.up();
   });
 
-  test('compact mode still activates drag from the text label', async ({ page }) => {
+  test('compact mode still activates drag from the text label @firefox', async ({ page }) => {
     await page.goto(URL);
     const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
     const start = await center(label);
@@ -345,7 +345,7 @@ test.describe('centered full-width category text', () => {
     await expect(page.getByTestId('category-drag-active')).toHaveText('no');
   });
 
-  test('alignment preference has no effect on compact pills', async ({ page }) => {
+  test('alignment preference has no effect on compact pills @firefox', async ({ page }) => {
     await page.goto(URL);
     const pill = page.getByRole('button', { name: 'Add a task to Work' });
     const original = await pill.boundingBox();

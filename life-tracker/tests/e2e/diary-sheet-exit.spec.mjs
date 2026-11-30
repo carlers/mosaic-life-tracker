@@ -321,7 +321,7 @@ for (const mode of ['todo', 'diary']) {
 test.describe('Diary editor width within the sheet', () => {
   test.use({ isMobile: false, hasTouch: false, viewport: { width: 1440, height: 900 } });
 
-  test('Typing in a long desktop Diary entry preserves its manually chosen scroll position', async ({ page }) => {
+  test('Typing in a long desktop Diary entry preserves its manually chosen scroll position @firefox', async ({ page }) => {
     await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryWidthProbe=1`);
     const editor = page.getByRole('textbox', { name: 'Diary text' });
     const writingPage = page.getByTestId('diary-writing-page');
@@ -362,7 +362,7 @@ test.describe('Diary editor width within the sheet', () => {
     expect(await writingPage.evaluate(el => el.scrollTop)).toBeGreaterThan(before + 70);
   });
 
-  test('Fill sheet expands the real textbox and preserves global BottomSheet width', async ({ page }) => {
+  test('Fill sheet expands the real textbox and preserves global BottomSheet width @firefox', async ({ page }) => {
     await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?diaryWidthProbe=1`);
     const sheet = page.getByRole('dialog');
     const textbox = page.getByRole('textbox', { name: 'Diary text' });
