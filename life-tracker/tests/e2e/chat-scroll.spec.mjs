@@ -135,7 +135,7 @@ for (const { viewport, width } of [
   });
 }
 
-test('search restores history, incoming stays below, FAB acknowledges, send exits search', async ({ page }) => {
+test('search restores history, incoming stays below, FAB acknowledges, send exits search @firefox', async ({ page }) => {
   await open(page);
   const before = await readHistory(page);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -185,11 +185,16 @@ test('loading, short conversations, late growth and viewport resize', async ({ p
   expect(await scroller(page).evaluate(el => el.scrollTop)).toBeCloseTo(before, 0);
 });
 
-test('switching and reopening a conversation resets the bottom pin', async ({ page }) => {
+test('switching and reopening a conversation resets the bottom pin @firefox', async ({ page }) => {
   await open(page);
   await readHistory(page);
   await page.evaluate(() => { window.chatControl.loading(); window.chatNavigate('/messages/second'); });
-  await expect(page.getByRole('status').filter({ hasText: 'Loading messages' })).toContainText('Loading messages');
+  // Both departing and arriving route markers can coexist during the transition.
+  // Require the new route to exist; do not require the old route to unmount first.
+  await expect(page.getByTestId('chat-path').filter({ hasText: '/messages/second' }).last()).toHaveText('/messages/second');
+  // Firefox can briefly expose both exiting and entering conversation status nodes.
+  // Assert the newly active route and its last visible loading status, not a unique node.
+  await expect(page.getByRole('status').filter({ hasText: 'Loading messages' }).last()).toContainText('Loading messages');
   await page.evaluate(() => window.chatControl.load(80));
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
   await readHistory(page);
@@ -197,7 +202,7 @@ test('switching and reopening a conversation resets the bottom pin', async ({ pa
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
 });
 
-test('quote navigation suspends following and reply expansion keeps dock anchored', async ({ page }) => {
+test('quote navigation suspends following and reply expansion keeps dock anchored @firefox', async ({ page }) => {
   await open(page);
   await page.evaluate(() => window.chatControl.quote());
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
