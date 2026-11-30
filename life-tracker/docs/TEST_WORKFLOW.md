@@ -90,6 +90,14 @@ Firefox's desktop browser context. The CI workflow verifies that test discovery
 returns a nonzero count before executing and uploads failure artifacts/traces.
 The canonical `test:browser-contract` command is unchanged: selected cases run
 under Chromium there as before. Performance probes stay excluded.
+
+The expanded sample also checks desktop Diary caret/width behavior, category
+mouse editing and hit areas, compact Calendar period navigation, fixed-nav
+scroll reachability, desktop Todo panel swipes, Widgets edit drag/resize,
+and wallpaper shell ownership. Firefox CI uses two parallel workers **only in
+its independent informational job**; required Chromium admission, job shards,
+and canonical dependencies remain unchanged. Report actual Firefox runner and
+critical-path durations from exact-SHA Actions; never infer them from test count.
 The separate nested Top Categories scroll-chaining Firefox discrepancy is tracked
 in [#2691](https://github.com/carlers/mosaic-life-tracker/issues/2691), and is
 **not** claimed as passing Firefox coverage. The initial Firefox suite instead
