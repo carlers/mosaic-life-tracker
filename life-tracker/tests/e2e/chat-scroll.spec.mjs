@@ -27,7 +27,7 @@ for (const { viewport, width } of [
   { viewport: { width: 412, height: 915 }, width: 'full' },
   { viewport: { width: 1440, height: 900 }, width: 'wide' },
 ]) {
-  test(`chat geometry and follow intent ${viewport.width} ${width}`, async ({ page }, testInfo) => {
+  test(`chat geometry and follow intent ${viewport.width} ${width} @firefox`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
     await open(page, width);
       await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
@@ -155,7 +155,7 @@ test('search restores history, incoming stays below, FAB acknowledges, send exit
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
 });
 
-test('loading, short conversations, late growth and viewport resize', async ({ page }) => {
+test('loading, short conversations, late growth and viewport resize @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await open(page);
   await page.evaluate(() => window.chatControl.loading());

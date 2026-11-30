@@ -123,7 +123,7 @@ for (const viewport of [
   }
 }
 
-test('Calendar fits fixed navigation after reported 841px viewport height with a crowded middle week', async ({ page }) => {
+test('Calendar fits fixed navigation after reported 841px viewport height with a crowded middle week @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1728, height: 841 });
   await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
   await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?scenario=reported`);
@@ -293,7 +293,7 @@ test('compact heatmap month cards opt into wallpaper-responsive glass with opaqu
     .toBe('none');
 });
 
-test('compact six-month swipes navigate one period without selecting a month or stealing vertical scroll', async ({ page }) => {
+test('compact six-month swipes navigate one period without selecting a month or stealing vertical scroll @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 640 });
   await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?scenario=compact`);
   const overview = page.getByTestId('compact-activity-overview');
@@ -341,7 +341,7 @@ test('compact six-month swipes navigate one period without selecting a month or 
   await expect(overview.getByRole('button', { name: 'Open January 2027, 0 tasks' })).toBeVisible();
 });
 
-test('compact year trackpad changes by one full year', async ({ page }) => {
+test('compact year trackpad changes by one full year @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1728, height: 841 });
   await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?scenario=compact&mode=year`);
   const overview = page.getByTestId('compact-activity-overview');
@@ -420,7 +420,7 @@ test('compact six-month drag follows the pointer with a visible adjacent period,
   await expect(page.getByTestId('compact-month-opened')).toHaveText('2026-07');
 });
 
-test('full-year drag follows the finger and honors reduced motion', async ({ page }) => {
+test('full-year drag follows the finger and honors reduced motion @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact&mode=year');
@@ -554,7 +554,7 @@ test('six-month and year header arrows animate the prepared grids instead of tel
   }
 });
 
-test('Home person Swiper remains viewport-positioned when its own CSS loads after Tailwind', async ({ page }) => {
+test('Home person Swiper remains viewport-positioned when its own CSS loads after Tailwind @firefox', async ({ page }) => {
   // Real Brave #2300 diagnostic: the Swiper resolved to position:relative,
   // grew past the Home viewport, and its Todo child had zero native scroll
   // range despite the final six-month card sitting behind fixed navigation.
@@ -592,7 +592,7 @@ test('Home person Swiper remains viewport-positioned when its own CSS loads afte
     .toBe(0);
 });
 
-test('split-screen Home heatmap can reach all six months without the outer page scrolling behind navigation', async ({ page }) => {
+test('split-screen Home heatmap can reach all six months without the outer page scrolling behind navigation @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1728, height: 841 });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact&panel=true');
   const main = page.locator('[data-mosaic-main-scroll="true"]');
@@ -677,7 +677,7 @@ test('phone Home swiper has a bounded internal scroll area with outer page locke
   }
 });
 
-test('six-month months remain large and scroll to the last row on a short desktop', async ({ page }) => {
+test('six-month months remain large and scroll to the last row on a short desktop @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact');
   const scroll = page.getByTestId('compact-home-scroll');
@@ -768,7 +768,7 @@ test('floating dock drag keeps Calendar geometry stable until release and restor
   const bar = await nav.boundingBox();
   expect(final.y + final.height).toBeLessThanOrEqual(bar.y + 1);
 });
-test('Home floating glass overlays Calendar content and leaves its final week reachable', async ({ page }) => {
+test('Home floating glass overlays Calendar content and leaves its final week reachable @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
   await page.goto(`${BASE_URL}/tests/e2e/calendar-home-scroll.html?floating=1&glass=soft`);

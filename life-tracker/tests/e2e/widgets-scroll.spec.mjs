@@ -156,7 +156,7 @@ test('Top categories retains widget height and scrolls all fifteen categories in
   await expect(page.getByRole('combobox', { name: 'Category history range: Last 30 days' })).toBeVisible();
 });
 
-test('Edit disables Swiper navigation, grip drag stays in grid and resize tap is inert', async ({ page }) => {
+test('Edit disables Swiper navigation, grip drag stays in grid and resize tap is inert @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 790 });
   await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
   await page.getByTestId('toggle-widgets-edit').click();
