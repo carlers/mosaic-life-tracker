@@ -102,8 +102,9 @@ function RouteContent({
 
 
 // Keep identical route error/suspense boundaries but share the startup JSX wrapper.
-function routeContent(id: ProtectedPageId, page: ReactNode, fallback?: ReactNode): ReactNode {
-  const label = id === 'settingsStorage' ? 'StoragePage'
+function routeContent(id: ProtectedPageId | 'ResetPasswordPage' | 'VerifyEmailPage' | 'AuthPage' | 'AppLayout', page: ReactNode, fallback?: ReactNode): ReactNode {
+  const label = id === 'AppLayout' || id.endsWith('Page') ? id
+    : id === 'settingsStorage' ? 'StoragePage'
     : id.startsWith('preference') && id !== 'preferences' ? `Preferences${id.slice(10)}Page`
     : `${id[0].toUpperCase()}${id.slice(1)}Page`;
   return <RouteContent label={label} fallback={fallback}>{page}</RouteContent>;
@@ -149,37 +150,10 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/reset-password"
-          element={
-            <RouteContent label="ResetPasswordPage">
-              <ResetPasswordPage />
-            </RouteContent>
-          }
-        />
-        <Route
-          path="/verify-email"
-          element={
-            <RouteContent label="VerifyEmailPage">
-              <VerifyEmailPage />
-            </RouteContent>
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            <RouteContent label="AuthPage">
-              <AuthPage />
-            </RouteContent>
-          }
-        />
-        <Route
-          element={
-            <RouteContent label="AppLayout">
-              <AppLayout />
-            </RouteContent>
-          }
-        >
+        <Route path="/reset-password" element={routeContent('ResetPasswordPage', <ResetPasswordPage />)} />
+        <Route path="/verify-email" element={routeContent('VerifyEmailPage', <VerifyEmailPage />)} />
+        <Route path="/login" element={routeContent('AuthPage', <AuthPage />)} />
+        <Route element={routeContent('AppLayout', <AppLayout />)}>
           <Route path="/" element={<Navigate to="/home" replace />} />
           {PROTECTED_ROUTES.map((route) => (
             <Route
