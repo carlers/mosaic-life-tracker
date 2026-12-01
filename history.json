@@ -5364,6 +5364,18 @@
       "title": "test(firefox): extend independent selection to 66 and optimize install (#1009)",
       "notes": "- Admit prewarmed year-grid snap with threshold-sized drag and Gecko fresh-transaction nested Widget scroll, preserving Chromium immediate handoff and unchanged 179 cases. Stabilize Chat Search/Send focus race; reduce Ubuntu24.04 pinned Firefox installation to 3s without skipping launch checks. Task Firefox 66/66, focused CI green. No app/backend/production changes. Refs #1009 #2691 #2700.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/169f2ff64afc76fe783c9f081ae5a5a8317e76c5"
+    },
+    {
+      "id": "preview:6cf749a5e1ee5ff93fa300c7bd1da913f8ccd52e",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "6cf749a5e1ee5ff93fa300c7bd1da913f8ccd52e",
+      "lineageId": "6cf749a5e1ee5ff93fa300c7bd1da913f8ccd52e",
+      "recordedAt": "2026-12-01T16:46:53.468Z",
+      "title": "test(firefox): extend independent coverage to 70 browser contracts (#1009)",
+      "notes": "- Select four existing Chromium browser contracts for independent Firefox: Calendar glass/forced-colors fallback, two remaining Todo split-panel combinations, and live divider row alignment. Keep all 179 Chromium tests and required gate unchanged. Exact task Firefox 70/70 PASS in 2.1m; focused checks green. Informational lane, Preview-only. Refs #1009.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/6cf749a5e1ee5ff93fa300c7bd1da913f8ccd52e"
     }
   ]
 }
