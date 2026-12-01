@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type ElementType, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { RouteErrorBoundary } from "./components/layout/RouteErrorBoundary";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
@@ -102,47 +102,46 @@ function RouteContent({
 
 
 // Keep identical route error/suspense boundaries but share the startup JSX wrapper.
-function routeContent(id: ProtectedPageId | 'ResetPasswordPage' | 'VerifyEmailPage' | 'AuthPage' | 'AppLayout', page: ReactNode, fallback?: ReactNode): ReactNode {
-  const label = id === 'AppLayout' || id.endsWith('Page') ? id
-    : id === 'settingsStorage' ? 'StoragePage'
+function routeContent(id: ProtectedPageId, page: ReactNode, fallback?: ReactNode): ReactNode {
+  const label = id === 'settingsStorage' ? 'StoragePage'
     : id.startsWith('preference') && id !== 'preferences' ? `Preferences${id.slice(10)}Page`
     : `${id[0].toUpperCase()}${id.slice(1)}Page`;
   return <RouteContent label={label} fallback={fallback}>{page}</RouteContent>;
 }
 
-const routePages: Record<ProtectedPageId, ReactNode> = {
-  home: <HomeRoutePage />,
-  backlog: <BacklogRoute />,
-  bucketList: <BucketListPage />,
-  bucketListDetail: <BucketListDetailPage />,
-  explore: <ExploreRoutePage />,
-  friendCalendar: <FriendCalendarPage />,
-  notifications: <NotificationsRoutePage />,
-  messages: <MessagesRoutePage />,
-  chat: <ChatPage />,
-  account: <AccountRoutePage />,
-  settings: <SettingsRoutePage />,
-  settingsAccount: <SettingsRoutePage />,
-  settingsData: <SettingsRoutePage />,
-  settingsStorage: <StoragePage />,
-  settingsAbout: <SettingsRoutePage />,
-  releaseHistory: <ReleaseHistoryRoutePage />,
-  preferences: <PreferencesRoutePage />,
-  preferenceAppearance: <PreferencesRoutePage />,
-  preferenceTasks: <PreferencesRoutePage />,
-  preferenceDayView: <PreferencesRoutePage />,
-  preferenceCalendar: <PreferencesRoutePage />,
-  preferenceDiary: <PreferencesRoutePage />,
-  preferenceSocial: <PreferencesRoutePage />,
-  preferenceNavigation: <PreferencesRoutePage />,
-  notificationSettings: <NotificationSettingsRoutePage />,
-  profile: <ProfileRoutePage />,
+const routePageComponents: Record<ProtectedPageId, ElementType> = {
+  home: HomeRoutePage,
+  backlog: BacklogRoute,
+  bucketList: BucketListPage,
+  bucketListDetail: BucketListDetailPage,
+  explore: ExploreRoutePage,
+  friendCalendar: FriendCalendarPage,
+  notifications: NotificationsRoutePage,
+  messages: MessagesRoutePage,
+  chat: ChatPage,
+  account: AccountRoutePage,
+  settings: SettingsRoutePage,
+  settingsAccount: SettingsRoutePage,
+  settingsData: SettingsRoutePage,
+  settingsStorage: StoragePage,
+  settingsAbout: SettingsRoutePage,
+  releaseHistory: ReleaseHistoryRoutePage,
+  preferences: PreferencesRoutePage,
+  preferenceAppearance: PreferencesRoutePage,
+  preferenceTasks: PreferencesRoutePage,
+  preferenceDayView: PreferencesRoutePage,
+  preferenceCalendar: PreferencesRoutePage,
+  preferenceDiary: PreferencesRoutePage,
+  preferenceSocial: PreferencesRoutePage,
+  preferenceNavigation: PreferencesRoutePage,
+  notificationSettings: NotificationSettingsRoutePage,
+  profile: ProfileRoutePage,
 };
 
 // Preserve the same Suspense/ErrorBoundary for every protected route.
 const protectedPageElements: Record<ProtectedPageId, ReactNode> = Object.fromEntries(
-  (Object.entries(routePages) as [ProtectedPageId, ReactNode][]).map(([id, page]) => [
-    id, routeContent(id, page, id === 'home' ? <RouteShellFallback label="Home" home /> : undefined),
+  (Object.entries(routePageComponents) as [ProtectedPageId, ElementType][]).map(([id, Page]) => [
+    id, routeContent(id, <Page />, id === 'home' ? <RouteShellFallback label="Home" home /> : undefined),
   ]),
 ) as Record<ProtectedPageId, ReactNode>;
 
@@ -150,10 +149,37 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/reset-password" element={routeContent('ResetPasswordPage', <ResetPasswordPage />)} />
-        <Route path="/verify-email" element={routeContent('VerifyEmailPage', <VerifyEmailPage />)} />
-        <Route path="/login" element={routeContent('AuthPage', <AuthPage />)} />
-        <Route element={routeContent('AppLayout', <AppLayout />)}>
+        <Route
+          path="/reset-password"
+          element={
+            <RouteContent label="ResetPasswordPage">
+              <ResetPasswordPage />
+            </RouteContent>
+          }
+        />
+        <Route
+          path="/verify-email"
+          element={
+            <RouteContent label="VerifyEmailPage">
+              <VerifyEmailPage />
+            </RouteContent>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <RouteContent label="AuthPage">
+              <AuthPage />
+            </RouteContent>
+          }
+        />
+        <Route
+          element={
+            <RouteContent label="AppLayout">
+              <AppLayout />
+            </RouteContent>
+          }
+        >
           <Route path="/" element={<Navigate to="/home" replace />} />
           {PROTECTED_ROUTES.map((route) => (
             <Route
