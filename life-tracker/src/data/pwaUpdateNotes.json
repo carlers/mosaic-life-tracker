@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.156.2",
+    "headline": "Update navigation and URL parsing security dependencies",
+    "changes": [
+      "Update React Router and its DOM integration to patched v7.18.7, addressing the reported routing and deserialization advisories.",
+      "Update the URL parsing dependency fast-uri to patched v3.1.9 while retaining the existing Mosaic navigation and offline experience."
+    ]
+  },
+  {
     "version": "0.156.1",
     "headline": "Save or discard when leaving a mobile Diary",
     "changes": [
