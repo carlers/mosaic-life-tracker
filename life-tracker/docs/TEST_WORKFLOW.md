@@ -119,6 +119,10 @@ CI installs only Chromium. A required Firefox gate is a **separate reviewed
 decision** after repeatable pass evidence, runner cost and critical-path
 measurement; do not silently add it to trusted release acceptance.
 
+### Firefox Phase 2 expansion (issue #1009)
+
+The next selected sample is **66 cases**, up from 48, while the canonical Chromium test count remains unchanged: 18 existing cases are tagged for the independent Firefox lane. This wave adds one cached-owner/offline-first startup contract using only synthetic local data and intercepted Appwrite/PostHog requests; seven bottom-sheet browser-history, modal focus/inertness and exit-animation contracts moved into a desktop browser-context fixture (the original CDP touch-header drag remains in the mobile-only fixture); six keyboard, composer focus, nested route-history, 320 CSS-pixel overflow and non-visual WCAG A/AA contracts moved out of the interaction harness's Android-emulated fixture into an explicit desktop context; and four split-panel live-resize/scroll-alignment combinations. These are existing assertions re-homed rather than duplicated, so the required Chromium browser-contract count is preserved. Firefox remains informational, separate from canonical acceptance, with two workers, zero-test guard, failure traces and the existing 10-minute cap. The cached-owner test has a 45-second per-test ceiling. This does not claim real Android/iOS, installed-PWA, or physical trackpad coverage.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of

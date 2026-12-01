@@ -35,9 +35,10 @@ async function stubPostHog(page) {
   });
 }
 
-test('cached account renders locally while browser claims online and Appwrite is unreachable', async ({
+test('cached account renders locally while browser claims online and Appwrite is unreachable @firefox', async ({
   page,
 }) => {
+  test.setTimeout(45000);
   let appwriteRequests = 0;
   let releaseAppwrite;
   const heldAppwrite = new Promise((resolve) => { releaseAppwrite = resolve; });
