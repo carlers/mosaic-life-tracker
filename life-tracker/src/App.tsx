@@ -64,16 +64,16 @@ function skeletonBars(heights: readonly string[]): ReactNode {
     <div key={index} className={`${height} rounded-xl bg-[#1A1A1A]`} aria-hidden="true" />);
 }
 
-function RouteShellFallback({ label }: { label: string }) {
+function RouteShellFallback({ label, home = false }: { label: string; home?: boolean }) {
   const pageName = label.replace(/Page$/, "");
   return (
     <div
-      className="min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3"
+      className={`${home ? 'h-full ' : ''}min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3`}
       role="status"
       aria-label={`Opening ${pageName}`}
     >
-      {skeletonBars(['h-10', 'h-20', 'h-20'])}
-      <span className="sr-only">Opening {pageName}</span>
+      {skeletonBars(home ? ['h-10', 'h-24', 'h-24', 'h-16'] : ['h-10', 'h-20', 'h-20'])}
+      {!home && <span className="sr-only">Opening {pageName}</span>}
     </div>
   );
 }
@@ -100,17 +100,6 @@ function RouteContent({
   );
 }
 
-function HomeRouteFallback() {
-  return (
-    <div
-      className="h-full min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3"
-      role="status"
-      aria-label="Opening Home"
-    >
-      {skeletonBars(['h-10', 'h-24', 'h-24', 'h-16'])}
-    </div>
-  );
-}
 
 // Keep identical route error/suspense boundaries but share the startup JSX wrapper.
 function routeContent(id: ProtectedPageId, page: ReactNode, fallback?: ReactNode): ReactNode {
@@ -152,7 +141,7 @@ const routePages: Record<ProtectedPageId, ReactNode> = {
 // Preserve the same Suspense/ErrorBoundary for every protected route.
 const protectedPageElements: Record<ProtectedPageId, ReactNode> = Object.fromEntries(
   (Object.entries(routePages) as [ProtectedPageId, ReactNode][]).map(([id, page]) => [
-    id, routeContent(id, page, id === 'home' ? <HomeRouteFallback /> : undefined),
+    id, routeContent(id, page, id === 'home' ? <RouteShellFallback label="Home" home /> : undefined),
   ]),
 ) as Record<ProtectedPageId, ReactNode>;
 
