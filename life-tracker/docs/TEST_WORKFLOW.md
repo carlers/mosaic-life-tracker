@@ -181,6 +181,20 @@ and fresh stable Preview canonical acceptance. Do not infer physical desktop
 Firefox, installed PWA, trackpad or mobile keyboard compatibility from fixtures.
 #2691 continuous nested scrolling remains unresolved.
 
+### Firefox Phase 6 native desktop pointer expansion (#1009)
+
+Five existing desktop-only interaction contracts are moved (not copied) out of
+the Android-emulated interaction harness into `desktop-native-pointer.spec.mjs`.
+The new explicit desktop fixture uses each browser's own User-Agent, preserving
+the original 1280×840 mouse/no-touch geometry. It covers repeated Calendar
+trackpad wheel navigation, held mouse cross-day task dragging, rapid Day View
+wheel navigation, mouse swipe release, and keyboard navigation after release.
+Chromium continues running each unchanged assertion in the new file; discovery
+must remain 179 Chromium cases. The independent Firefox selection grows from
+70 to 75 only after actual exact-SHA Firefox verification. No CDP touch/mobile
+assertions are moved, and no user-facing runtime changes are involved. Watch
+the informational runner cost and preserve canonical gate parallelism.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
