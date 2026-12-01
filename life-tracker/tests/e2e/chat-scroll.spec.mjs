@@ -148,8 +148,12 @@ test('search restores history, incoming stays below, FAB acknowledges, send exit
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
   await readHistory(page);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
+  // ChatSearchBar schedules an 80ms initial focus. Wait for it before moving
+  // focus to the composer; otherwise Firefox can steal typing back into Search.
+  await expect(page.getByRole('textbox', { name: 'Search messages', exact: true })).toBeFocused();
   await page.getByRole('textbox', { name: 'Search messages', exact: true }).fill('no matches');
   await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Sent from search');
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Search messages', exact: true })).toHaveCount(0);
   await expect.poll(() => gap(page)).toBeLessThanOrEqual(2);
