@@ -95,7 +95,7 @@ for (const viewport of [{ width: 412, height: 750 }, { width: 1440, height: 810 
   });
 }
 
-test('Top categories retains widget height and scrolls all fifteen categories internally', async ({ page }) => {
+test('Top categories retains widget height and scrolls all fifteen categories internally @firefox', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
   const category = page.getByRole('region', { name: 'Heaviest categories, last seven days' });
@@ -148,8 +148,45 @@ test('Top categories retains widget height and scrolls all fifteen categories in
   // At the end of the internal list, additional wheel input must reach the
   // outer Widgets page; overscroll-contain used to trap this permanently.
   await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  await page.mouse.wheel(0, 240);
-  await expect.poll(() => outer.evaluate(el => el.scrollTop)).toBeGreaterThan(before);
+  if (browserName === 'firefox') {
+    // Temporary #2691 diagnostic: measure continuous wheel handoff separately
+    // from Gecko's wheel transaction target affinity. Do not admit this as a
+    // permanent relaxed Firefox contract until the results are reviewed.
+    await page.evaluate(() => {
+      const outer = document.querySelector('[data-testid="widgets-slide-scrollport"]');
+      const list = document.querySelector('[aria-label="Categories by scheduled task count"]');
+      const events = [];
+      window.__nestedWheelEvents = events;
+      for (const [name, node] of [['outer', outer], ['list', list]]) {
+        node?.addEventListener('wheel', event => {
+          events.push({ name, target: event.target?.tagName,
+            cancelable: event.cancelable, prevented: event.defaultPrevented });
+        }, { capture: true, passive: true });
+      }
+    });
+    const sample = async () => {
+      await page.mouse.wheel(0, 240);
+      await page.waitForTimeout(180);
+      return outer.evaluate(el => el.scrollTop);
+    };
+    const immediate = await sample();
+    await outer.evaluate((el, top) => { el.scrollTop = top; }, before);
+    // Reset the pointer path and then let the prior wheel transaction expire.
+    await page.mouse.move(pointerX + 9, pointerY + 9);
+    await page.mouse.move(pointerX, pointerY);
+    const afterMove = await sample();
+    await outer.evaluate((el, top) => { el.scrollTop = top; }, before);
+    await page.waitForTimeout(1800);
+    const fresh = await sample();
+    const events = await page.evaluate(() => window.__nestedWheelEvents);
+    console.log('FIREFOX_NESTED_WHEEL_DIAGNOSTIC ' +
+      JSON.stringify({ before, immediate, afterMove, fresh, events }));
+    expect(fresh, 'A fresh Firefox wheel transaction must hand off from the nested list')
+      .toBeGreaterThan(before);
+  } else {
+    await page.mouse.wheel(0, 240);
+    await expect.poll(() => outer.evaluate(el => el.scrollTop)).toBeGreaterThan(before);
+  }
   const selector = page.getByRole('combobox', { name: 'Category history range: Last 7 days' });
   await selector.click();
   await page.getByRole('option', { name: 'Last 30 days' }).click();

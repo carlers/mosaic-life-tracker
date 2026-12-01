@@ -142,6 +142,22 @@ trim or rebalance only the measured costly selection. Keep #2691 and #2700
 excluded until separately diagnosed. Task acceptance does not authorize stable
 Preview promotion to dev/main.
 
+### Firefox Phase 4 investigation candidate (#2691, #2700)
+
+The diagnostic branch deliberately selects **66 Firefox cases** while preserving
+the 179-case Chromium selection: the dense prewarmed year-grid swipe now moves
+farther than the pager's 16% displacement threshold, and the existing nested
+Top Categories scroll test measures immediate, pointer-moved, and fresh wheel
+transactions. This is an **experiment**, not proof of restored Firefox nested
+scroll chaining or a product fix; do not accept the diagnostic-only assertion
+as a replacement for the unchanged Chromium stationary-pointer contract.
+
+The informational workflow tests whether Ubuntu 24.04's preinstalled libraries
+can launch pinned Firefox without rerunning apt on every CI job. Browser launch
+or library failures remain fatal; neither mandatory CI jobs nor the pinned
+Playwright/Firefox version changes. Retain this optimization only after
+repeated exact-source runs demonstrate support and lower wall time.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of

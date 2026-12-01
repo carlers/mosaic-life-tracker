@@ -475,7 +475,7 @@ test('touchscreen compact six-month paging follows a finger without treating a p
   await expect(page.getByTestId('compact-activity-next')).toHaveCount(1);
 });
 
-test('both neighboring year grids are fully prepared before pointerdown and do not mount during dense glass swipes', async ({ page }) => {
+test('both neighboring year grids are fully prepared before pointerdown and do not mount during dense glass swipes @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE_URL + '/tests/e2e/calendar-home-scroll.html?scenario=compact&mode=year&dense=true&glass=soft');
   const overview = page.getByTestId('compact-activity-overview');
@@ -503,7 +503,12 @@ test('both neighboring year grids are fully prepared before pointerdown and do n
   const x = area.x + area.width * 0.78, y = area.y + 65;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x - 210, y + 1, { steps: 12 });
+  // A 210px flick can fall below this wide pager's 16% distance threshold:
+  // Chromium's faster synthetic events accidentally pass via the velocity
+  // shortcut while Gecko's slower events legitimately spring back. Use a
+  // displacement above the documented threshold on BOTH browser engines.
+  const displacement = Math.max(210, Math.ceil(origin.width * 0.24));
+  await page.mouse.move(x - displacement, y + 1, { steps: 12 });
   await expect.poll(async () => (await current.boundingBox())?.x ?? 9999).toBeLessThan(origin.x - 130);
   await expect.poll(async () => next.evaluate(el =>
     el.getBoundingClientRect().left < (el.parentElement?.getBoundingClientRect().right ?? 0)

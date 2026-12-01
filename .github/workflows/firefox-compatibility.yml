@@ -72,8 +72,10 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-firefox-1.58.2
-      - name: Install Firefox and Linux dependencies
-        run: tests/e2e/node_modules/.bin/playwright install --with-deps firefox
+      # Try Ubuntu 24.04's preinstalled libraries before running apt.
+      # Browser launch fails closed if required host dependencies are missing.
+      - name: Install pinned Firefox browser
+        run: tests/e2e/node_modules/.bin/playwright install firefox
       - name: Start isolated local Mosaic fixture server
         env:
           VITE_POSTHOG_TOKEN: browser-contract-token
