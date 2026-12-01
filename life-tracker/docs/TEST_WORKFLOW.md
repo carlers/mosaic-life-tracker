@@ -166,6 +166,21 @@ or library failures remain fatal; neither mandatory CI jobs nor the pinned
 Playwright/Firefox version changes. Retain this optimization only after
 repeated exact-source runs demonstrate support and lower wall time.
 
+### Firefox Phase 5 candidate (issue #1009)
+
+From the Phase 4 **66-case** accepted task sample, select four more existing
+Chromium browser contracts in the independent Firefox lane only: all four
+left/right × grid/screen Todo live-resize combinations (two additional cases),
+task/category row alignment during a divider drag, and compact Calendar
+wallpaper/glass/forced-colors fallback. Chromium selection remains 179; avoid
+duplicating cases, changing any app runtime or affecting mandatory CI edges.
+
+Gate admission on repeated exact-source Firefox 70/70, measured independent
+runner time below the required Chromium critical path, focused verification,
+and fresh stable Preview canonical acceptance. Do not infer physical desktop
+Firefox, installed PWA, trackpad or mobile keyboard compatibility from fixtures.
+#2691 continuous nested scrolling remains unresolved.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
