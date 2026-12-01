@@ -58,7 +58,7 @@ test.describe('desktop pointer ownership — no touch emulation', () => {
     viewport: { width: 1280, height: 840 },
   });
 
-test('desktop Calendar trackpad stays within prepared grids through repeated swipes @firefox', async ({ page }) => {
+test('desktop Calendar trackpad stays within prepared grids through repeated swipes', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html`);
   const title = page.getByTestId('calendar-title');
   const viewport = page.getByTestId('calendar-region').locator('[data-route-swipe-horizontal-owner="true"]');

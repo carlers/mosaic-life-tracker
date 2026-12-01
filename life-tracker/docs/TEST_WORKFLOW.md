@@ -193,12 +193,15 @@ differences: Day View's compositor trackpad-settle duration assertion failed,
 and two ordinary mouse-swipes failed to advance to the next day. Both were
 recorded in the exact task run #46695370485 (72 passed, 3 failed).
 Rather than weaken the contracts or claim a Gecko product bug, those three
-remain Chromium-only pending separate compatibility investigation. Firefox now
-selects the two proved passing browser cases: repeated Calendar trackpad
-navigation and held mouse cross-day task drag (72 total selected, subject to
-repeat verification). No CDP touch/mobile assertions are moved, and no
-user-facing runtime changes are involved. Track elapsed informational runner
-time while preserving canonical gate parallelism.
+remain Chromium-only pending separate compatibility investigation (#2715).
+The subsequent 72-case Firefox run #46696482723 had 71 passes but exposed an
+intermittent repeat-Calendar-trackpad failure at the immediate second month
+wheel; that test passed in the prior 75-case run. Track the discrepancy in
+#2716 and keep its original Chromium assertions intact. Only the held mouse
+cross-day task drag passed both Firefox trials, so the independent selection
+is now 71 cases pending final repeat verification. No CDP touch/mobile
+assertions are moved, and no user-facing runtime changes are involved. Track
+informational runner cost while preserving canonical gate parallelism.
 
 ### Focused documentation-contract ownership (#592)
 
