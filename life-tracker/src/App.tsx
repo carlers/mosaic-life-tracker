@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type ElementType, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { RouteErrorBoundary } from "./components/layout/RouteErrorBoundary";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
@@ -59,18 +59,21 @@ function BacklogRoute() {
     ? <UncompletedTasksPage /> : <BacklogPage />;
 }
 
-function RouteShellFallback({ label }: { label: string }) {
+function skeletonBars(heights: readonly string[]): ReactNode {
+  return heights.map((height, index) =>
+    <div key={index} className={`${height} rounded-xl bg-[#1A1A1A]`} aria-hidden="true" />);
+}
+
+function RouteShellFallback({ label, home = false }: { label: string; home?: boolean }) {
   const pageName = label.replace(/Page$/, "");
   return (
     <div
-      className="min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3"
+      className={`${home ? 'h-full ' : ''}min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3`}
       role="status"
       aria-label={`Opening ${pageName}`}
     >
-      <div className="h-10 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-20 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-20 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <span className="sr-only">Opening {pageName}</span>
+      {skeletonBars(home ? ['h-10', 'h-24', 'h-24', 'h-16'] : ['h-10', 'h-20', 'h-20'])}
+      {!home && <span className="sr-only">Opening {pageName}</span>}
     </div>
   );
 }
@@ -97,49 +100,50 @@ function RouteContent({
   );
 }
 
-function HomeRouteFallback() {
-  return (
-    <div
-      className="h-full min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3"
-      role="status"
-      aria-label="Opening Home"
-    >
-      <div className="h-10 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-24 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-24 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-16 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-    </div>
-  );
+
+// Keep identical route error/suspense boundaries but share the startup JSX wrapper.
+function routeContent(id: ProtectedPageId, page: ReactNode, fallback?: ReactNode): ReactNode {
+  const label = id === 'settingsStorage' ? 'StoragePage'
+    : id.startsWith('preference') && id !== 'preferences' ? `Preferences${id.slice(10)}Page`
+    : `${id[0].toUpperCase()}${id.slice(1)}Page`;
+  return <RouteContent label={label} fallback={fallback}>{page}</RouteContent>;
 }
 
-const protectedPageElements: Record<ProtectedPageId, ReactNode> = {
-  home: <RouteContent label="HomePage" fallback={<HomeRouteFallback />}><HomeRoutePage /></RouteContent>,
-  backlog: <RouteContent label="BacklogPage"><BacklogRoute /></RouteContent>,
-  bucketList: <RouteContent label="BucketListPage"><BucketListPage /></RouteContent>,
-  bucketListDetail: <RouteContent label="BucketListDetailPage"><BucketListDetailPage /></RouteContent>,
-  explore: <RouteContent label="ExplorePage"><ExploreRoutePage /></RouteContent>,
-  friendCalendar: <RouteContent label="FriendCalendarPage"><FriendCalendarPage /></RouteContent>,
-  notifications: <RouteContent label="NotificationsPage"><NotificationsRoutePage /></RouteContent>,
-  messages: <RouteContent label="MessagesPage"><MessagesRoutePage /></RouteContent>,
-  chat: <RouteContent label="ChatPage"><ChatPage /></RouteContent>,
-  account: <RouteContent label="AccountPage"><AccountRoutePage /></RouteContent>,
-  settings: <RouteContent label="SettingsPage"><SettingsRoutePage /></RouteContent>,
-  settingsAccount: <RouteContent label="SettingsAccountPage"><SettingsRoutePage /></RouteContent>,
-  settingsData: <RouteContent label="SettingsDataPage"><SettingsRoutePage /></RouteContent>,
-  settingsStorage: <RouteContent label="StoragePage"><StoragePage /></RouteContent>,
-  settingsAbout: <RouteContent label="SettingsAboutPage"><SettingsRoutePage /></RouteContent>,
-  releaseHistory: <RouteContent label="ReleaseHistoryPage"><ReleaseHistoryRoutePage /></RouteContent>,
-  preferences: <RouteContent label="PreferencesPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceAppearance: <RouteContent label="PreferencesAppearancePage"><PreferencesRoutePage /></RouteContent>,
-  preferenceTasks: <RouteContent label="PreferencesTasksPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceDayView: <RouteContent label="PreferencesDayViewPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceCalendar: <RouteContent label="PreferencesCalendarPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceDiary: <RouteContent label="PreferencesDiaryPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceSocial: <RouteContent label="PreferencesSocialPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceNavigation: <RouteContent label="PreferencesNavigationPage"><PreferencesRoutePage /></RouteContent>,
-  notificationSettings: <RouteContent label="NotificationSettingsPage"><NotificationSettingsRoutePage /></RouteContent>,
-  profile: <RouteContent label="ProfilePage"><ProfileRoutePage /></RouteContent>,
+const routePageComponents: Record<ProtectedPageId, ElementType> = {
+  home: HomeRoutePage,
+  backlog: BacklogRoute,
+  bucketList: BucketListPage,
+  bucketListDetail: BucketListDetailPage,
+  explore: ExploreRoutePage,
+  friendCalendar: FriendCalendarPage,
+  notifications: NotificationsRoutePage,
+  messages: MessagesRoutePage,
+  chat: ChatPage,
+  account: AccountRoutePage,
+  settings: SettingsRoutePage,
+  settingsAccount: SettingsRoutePage,
+  settingsData: SettingsRoutePage,
+  settingsStorage: StoragePage,
+  settingsAbout: SettingsRoutePage,
+  releaseHistory: ReleaseHistoryRoutePage,
+  preferences: PreferencesRoutePage,
+  preferenceAppearance: PreferencesRoutePage,
+  preferenceTasks: PreferencesRoutePage,
+  preferenceDayView: PreferencesRoutePage,
+  preferenceCalendar: PreferencesRoutePage,
+  preferenceDiary: PreferencesRoutePage,
+  preferenceSocial: PreferencesRoutePage,
+  preferenceNavigation: PreferencesRoutePage,
+  notificationSettings: NotificationSettingsRoutePage,
+  profile: ProfileRoutePage,
 };
+
+// Preserve the same Suspense/ErrorBoundary for every protected route.
+const protectedPageElements: Record<ProtectedPageId, ReactNode> = Object.fromEntries(
+  (Object.entries(routePageComponents) as [ProtectedPageId, ElementType][]).map(([id, Page]) => [
+    id, routeContent(id, <Page />, id === 'home' ? <RouteShellFallback label="Home" home /> : undefined),
+  ]),
+) as Record<ProtectedPageId, ReactNode>;
 
 function App() {
   return (

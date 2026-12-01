@@ -1,7 +1,7 @@
 {
   "name": "life-tracker",
   "private": true,
-  "version": "0.156.1",
+  "version": "0.156.2",
   "type": "module",
   "engines": {
     "node": "22.x"
@@ -81,7 +81,7 @@
     "photoswipe": "^5.4.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.3",
+    "react-router-dom": "^7.18.7",
     "rxdb": "^17.5.0",
     "rxjs": "^7.8.2",
     "swiper": "^14.2.0"
@@ -117,7 +117,7 @@
   },
   "overrides": {
     "brace-expansion": "5.0.12",
-    "fast-uri": "3.1.8",
+    "fast-uri": "3.1.9",
     "ip-address": "10.7.2"
   }
 }
