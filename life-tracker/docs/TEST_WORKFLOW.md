@@ -181,6 +181,28 @@ and fresh stable Preview canonical acceptance. Do not infer physical desktop
 Firefox, installed PWA, trackpad or mobile keyboard compatibility from fixtures.
 #2691 continuous nested scrolling remains unresolved.
 
+### Firefox Phase 6 native desktop pointer expansion (#1009)
+
+Five existing desktop-only interaction contracts are moved (not copied) out of
+the Android-emulated interaction harness into `desktop-native-pointer.spec.mjs`.
+The new explicit desktop fixture uses each browser's own User-Agent, preserving
+the original 1280×840 mouse/no-touch geometry. Chromium continues running all
+five unchanged assertions in the new file (179 Chromium cases). The first
+Firefox selection (75 cases) exposed three genuine, unverified cross-engine
+differences: Day View's compositor trackpad-settle duration assertion failed,
+and two ordinary mouse-swipes failed to advance to the next day. Both were
+recorded in the exact task run #46695370485 (72 passed, 3 failed).
+Rather than weaken the contracts or claim a Gecko product bug, those three
+remain Chromium-only pending separate compatibility investigation (#2715).
+The subsequent 72-case Firefox run #46696482723 had 71 passes but exposed an
+intermittent repeat-Calendar-trackpad failure at the immediate second month
+wheel; that test passed in the prior 75-case run. Track the discrepancy in
+#2716 and keep its original Chromium assertions intact. Only the held mouse
+cross-day task drag passed both Firefox trials, so the independent selection
+is now 71 cases pending final repeat verification. No CDP touch/mobile
+assertions are moved, and no user-facing runtime changes are involved. Track
+informational runner cost while preserving canonical gate parallelism.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
