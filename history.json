@@ -5328,6 +5328,18 @@
       "title": "test(firefox): expand independent compatibility sample to 48 cases (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/84855499219de9d58fac7d2a951f8136c94dd58f"
+    },
+    {
+      "id": "preview:e0852ed879da344308617880ad6b98fbaf925c27",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "e0852ed879da344308617880ad6b98fbaf925c27",
+      "lineageId": "e0852ed879da344308617880ad6b98fbaf925c27",
+      "recordedAt": "2026-12-01T14:23:45.714Z",
+      "title": "perf(startup): preserve security-patched router size budget (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/e0852ed879da344308617880ad6b98fbaf925c27"
     }
   ]
 }
