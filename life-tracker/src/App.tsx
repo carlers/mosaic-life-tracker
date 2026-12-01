@@ -113,37 +113,40 @@ function HomeRouteFallback() {
 }
 
 // Keep identical route error/suspense boundaries but share the startup JSX wrapper.
-function routeContent(label: string, page: ReactNode, fallback?: ReactNode): ReactNode {
+function routeContent(id: ProtectedPageId, page: ReactNode, fallback?: ReactNode): ReactNode {
+  const label = id === 'settingsStorage' ? 'StoragePage'
+    : id.startsWith('preference') && id !== 'preferences' ? `Preferences${id.slice(10)}Page`
+    : `${id[0].toUpperCase()}${id.slice(1)}Page`;
   return <RouteContent label={label} fallback={fallback}>{page}</RouteContent>;
 }
 
 const protectedPageElements: Record<ProtectedPageId, ReactNode> = {
-  home: routeContent('HomePage', <HomeRoutePage />, <HomeRouteFallback />),
-  backlog: routeContent('BacklogPage', <BacklogRoute />),
-  bucketList: routeContent('BucketListPage', <BucketListPage />),
-  bucketListDetail: routeContent('BucketListDetailPage', <BucketListDetailPage />),
-  explore: routeContent('ExplorePage', <ExploreRoutePage />),
-  friendCalendar: routeContent('FriendCalendarPage', <FriendCalendarPage />),
-  notifications: routeContent('NotificationsPage', <NotificationsRoutePage />),
-  messages: routeContent('MessagesPage', <MessagesRoutePage />),
-  chat: routeContent('ChatPage', <ChatPage />),
-  account: routeContent('AccountPage', <AccountRoutePage />),
-  settings: routeContent('SettingsPage', <SettingsRoutePage />),
-  settingsAccount: routeContent('SettingsAccountPage', <SettingsRoutePage />),
-  settingsData: routeContent('SettingsDataPage', <SettingsRoutePage />),
-  settingsStorage: routeContent('StoragePage', <StoragePage />),
-  settingsAbout: routeContent('SettingsAboutPage', <SettingsRoutePage />),
-  releaseHistory: routeContent('ReleaseHistoryPage', <ReleaseHistoryRoutePage />),
-  preferences: routeContent('PreferencesPage', <PreferencesRoutePage />),
-  preferenceAppearance: routeContent('PreferencesAppearancePage', <PreferencesRoutePage />),
-  preferenceTasks: routeContent('PreferencesTasksPage', <PreferencesRoutePage />),
-  preferenceDayView: routeContent('PreferencesDayViewPage', <PreferencesRoutePage />),
-  preferenceCalendar: routeContent('PreferencesCalendarPage', <PreferencesRoutePage />),
-  preferenceDiary: routeContent('PreferencesDiaryPage', <PreferencesRoutePage />),
-  preferenceSocial: routeContent('PreferencesSocialPage', <PreferencesRoutePage />),
-  preferenceNavigation: routeContent('PreferencesNavigationPage', <PreferencesRoutePage />),
-  notificationSettings: routeContent('NotificationSettingsPage', <NotificationSettingsRoutePage />),
-  profile: routeContent('ProfilePage', <ProfileRoutePage />),
+  home: routeContent('home', <HomeRoutePage />, <HomeRouteFallback />),
+  backlog: routeContent('backlog', <BacklogRoute />),
+  bucketList: routeContent('bucketList', <BucketListPage />),
+  bucketListDetail: routeContent('bucketListDetail', <BucketListDetailPage />),
+  explore: routeContent('explore', <ExploreRoutePage />),
+  friendCalendar: routeContent('friendCalendar', <FriendCalendarPage />),
+  notifications: routeContent('notifications', <NotificationsRoutePage />),
+  messages: routeContent('messages', <MessagesRoutePage />),
+  chat: routeContent('chat', <ChatPage />),
+  account: routeContent('account', <AccountRoutePage />),
+  settings: routeContent('settings', <SettingsRoutePage />),
+  settingsAccount: routeContent('settingsAccount', <SettingsRoutePage />),
+  settingsData: routeContent('settingsData', <SettingsRoutePage />),
+  settingsStorage: routeContent('settingsStorage', <StoragePage />),
+  settingsAbout: routeContent('settingsAbout', <SettingsRoutePage />),
+  releaseHistory: routeContent('releaseHistory', <ReleaseHistoryRoutePage />),
+  preferences: routeContent('preferences', <PreferencesRoutePage />),
+  preferenceAppearance: routeContent('preferenceAppearance', <PreferencesRoutePage />),
+  preferenceTasks: routeContent('preferenceTasks', <PreferencesRoutePage />),
+  preferenceDayView: routeContent('preferenceDayView', <PreferencesRoutePage />),
+  preferenceCalendar: routeContent('preferenceCalendar', <PreferencesRoutePage />),
+  preferenceDiary: routeContent('preferenceDiary', <PreferencesRoutePage />),
+  preferenceSocial: routeContent('preferenceSocial', <PreferencesRoutePage />),
+  preferenceNavigation: routeContent('preferenceNavigation', <PreferencesRoutePage />),
+  notificationSettings: routeContent('notificationSettings', <NotificationSettingsRoutePage />),
+  profile: routeContent('profile', <ProfileRoutePage />),
 };
 
 function App() {
