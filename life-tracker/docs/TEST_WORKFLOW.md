@@ -186,14 +186,19 @@ Firefox, installed PWA, trackpad or mobile keyboard compatibility from fixtures.
 Five existing desktop-only interaction contracts are moved (not copied) out of
 the Android-emulated interaction harness into `desktop-native-pointer.spec.mjs`.
 The new explicit desktop fixture uses each browser's own User-Agent, preserving
-the original 1280×840 mouse/no-touch geometry. It covers repeated Calendar
-trackpad wheel navigation, held mouse cross-day task dragging, rapid Day View
-wheel navigation, mouse swipe release, and keyboard navigation after release.
-Chromium continues running each unchanged assertion in the new file; discovery
-must remain 179 Chromium cases. The independent Firefox selection grows from
-70 to 75 only after actual exact-SHA Firefox verification. No CDP touch/mobile
-assertions are moved, and no user-facing runtime changes are involved. Watch
-the informational runner cost and preserve canonical gate parallelism.
+the original 1280×840 mouse/no-touch geometry. Chromium continues running all
+five unchanged assertions in the new file (179 Chromium cases). The first
+Firefox selection (75 cases) exposed three genuine, unverified cross-engine
+differences: Day View's compositor trackpad-settle duration assertion failed,
+and two ordinary mouse-swipes failed to advance to the next day. Both were
+recorded in the exact task run #46695370485 (72 passed, 3 failed).
+Rather than weaken the contracts or claim a Gecko product bug, those three
+remain Chromium-only pending separate compatibility investigation. Firefox now
+selects the two proved passing browser cases: repeated Calendar trackpad
+navigation and held mouse cross-day task drag (72 total selected, subject to
+repeat verification). No CDP touch/mobile assertions are moved, and no
+user-facing runtime changes are involved. Track elapsed informational runner
+time while preserving canonical gate parallelism.
 
 ### Focused documentation-contract ownership (#592)
 

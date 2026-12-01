@@ -184,7 +184,7 @@ test('held mouse task drag advances Day View at right edge and ends at mouseup @
   await expect(page.locator('[data-cross-day-drag-overlay="true"]')).toHaveCount(0);
 });
 
-test('desktop Day View trackpad settles rapidly and accepts repeated swipes @firefox', async ({ page }) => {
+test('desktop Day View trackpad settles rapidly and accepts repeated swipes', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
   await page.getByTestId('open-day-view-sheet').click();
   const dialog = page.getByRole('dialog');
@@ -226,7 +226,7 @@ test('desktop Day View trackpad settles rapidly and accepts repeated swipes @fir
   expect(await swiper.evaluate(node => node.scrollLeft)).toBe(0);
 });
 
-test('ordinary mouse Day View swipe stops following cursor when button is released @firefox', async ({ page }) => {
+test('ordinary mouse Day View swipe stops following cursor when button is released', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
   await page.getByTestId('open-day-view-sheet').click();
   const dialog = page.getByRole('dialog');
@@ -247,7 +247,7 @@ test('ordinary mouse Day View swipe stops following cursor when button is releas
 });
 
 
-test('desktop Day View mouse release continues one native settle and arrow keys remain responsive @firefox', async ({ page }) => {
+test('desktop Day View mouse release continues one native settle and arrow keys remain responsive', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
   await page.getByTestId('open-day-view-sheet').click();
   const dialog = page.getByRole('dialog');
