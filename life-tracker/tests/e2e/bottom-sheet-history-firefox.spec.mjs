@@ -130,6 +130,23 @@ test('nested sheets automatically prevent underlay interaction without caller su
   await expect.poll(() => root.evaluate((node) => node.inert)).toBe(false);
 });
 
+async function armExitTiming(page, title) {
+  await page.evaluate((name) => {
+    const sheet = [...document.querySelectorAll('[role="dialog"]')]
+      .find((node) => node.querySelector('h3')?.textContent === name);
+    if (!sheet) throw new Error('Expected sheet not mounted: ' + name);
+    window.__sheetExitMs = null;
+    const started = performance.now();
+    const observer = new MutationObserver(() => {
+      if (!sheet.isConnected) {
+        window.__sheetExitMs = performance.now() - started;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, title);
+}
+
 test('Android-style Back plays the full exit after clearing a memo entity @firefox', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/bottom-sheet-history.html`);
   await page.getByRole('button', { name: 'Open data-clearing memo' }).click();
