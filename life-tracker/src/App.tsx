@@ -2,7 +2,6 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { RouteErrorBoundary } from "./components/layout/RouteErrorBoundary";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
-import { usePwaLifecycle } from "./hooks/usePwaLifecycle";
 import { AppLayout } from "./components/layout/AppLayout";
 
 
@@ -22,17 +21,12 @@ import {
   NotificationsRoutePage,
 } from "./components/layout/routePageComponents";
 
-// The update/install prompt does not need an initial network module fetch.
-const PwaPrompt = lazy(() => import('./components/ui/PwaPrompt').then((m) => ({ default: m.PwaPrompt })));
+// PWA update/install event listeners are installed synchronously in main.tsx.
+// Only the prompt presentation subscribes in this deferred leaf module.
+const PwaPromptGate = lazy(() => import('./components/ui/PwaPromptGate'));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then(({ VerifyEmailPage }) => ({ default: VerifyEmailPage })));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(({ ResetPasswordPage }) => ({ default: ResetPasswordPage })));
 
-
-function PwaPromptGate() {
-  const { installAvailable, updateAvailable } = usePwaLifecycle();
-  if (!installAvailable && !updateAvailable) return null;
-  return <Suspense fallback={null}><PwaPrompt /></Suspense>;
-}
 
 // Authentication UI is not part of signed-in Home's startup dependency graph.
 const AuthPage = lazy(() => import("./pages/AuthPage")
@@ -182,7 +176,7 @@ export function AppWithErrorBoundary() {
   return (
     <ErrorBoundary label="root">
       <App />
-      <PwaPromptGate />
+      <Suspense fallback={null}><PwaPromptGate /></Suspense>
     </ErrorBoundary>
   );
 }
