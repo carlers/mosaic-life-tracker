@@ -5376,6 +5376,18 @@
       "title": "test(firefox): extend independent coverage to 70 browser contracts (#1009)",
       "notes": "- Select four existing Chromium browser contracts for independent Firefox: Calendar glass/forced-colors fallback, two remaining Todo split-panel combinations, and live divider row alignment. Keep all 179 Chromium tests and required gate unchanged. Exact task Firefox 70/70 PASS in 2.1m; focused checks green. Informational lane, Preview-only. Refs #1009.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/6cf749a5e1ee5ff93fa300c7bd1da913f8ccd52e"
+    },
+    {
+      "id": "preview:6ff26e567f4236f448d44caeb9a88764e267483d",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "6ff26e567f4236f448d44caeb9a88764e267483d",
+      "lineageId": "6ff26e567f4236f448d44caeb9a88764e267483d",
+      "recordedAt": "2026-12-01T17:06:20.719Z",
+      "title": "test(firefox): rehome native desktop mouse regressions; select 71 cases (#1009)",
+      "notes": "- Preserve all five existing Chromium native desktop pointer contracts while rehoming them out of Android-emulated fixture. Admit held mouse cross-day drag in independent Firefox lane; retain four red or intermittent Gecko navigation cases Chromium-only under investigation #2715 and #2716. Firefox task 71/71 passed with two workers, unchanged 179 Chromium cases and mandatory CI. No runtime, backend, package or Production change. Refs #1009.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/6ff26e567f4236f448d44caeb9a88764e267483d"
     }
   ]
 }
