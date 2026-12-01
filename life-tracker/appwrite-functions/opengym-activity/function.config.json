@@ -1,0 +1,28 @@
+{
+  "$id": "opengym_activity_preview",
+  "name": "opengym-activity-preview",
+  "enabled": true,
+  "logging": false,
+  "runtime": "node-18.0",
+  "execute": [
+    "users"
+  ],
+  "scopes": [],
+  "schedule": "",
+  "timeout": 20,
+  "entrypoint": "main.js",
+  "commands": "npm install",
+  "deploymentRetention": 0,
+  "nonSecretVariables": {
+    "MOSAIC_OPENGYM_PREVIEW_ENABLED": "false"
+  },
+  "requiredSecretVariables": [
+    "OPENGYM_READ_TOKEN"
+  ],
+  "optionalNonSecretVariables": [
+    "OPENGYM_ORIGIN",
+    "OPENGYM_PILOT_USER_ID",
+    "OPENGYM_PILOT_PROFILE_ID"
+  ],
+  "events": []
+}

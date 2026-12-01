@@ -85,7 +85,8 @@ const DaySlideComponent: React.FC<DaySlideProps> = ({
 
   if (visibleCategories.length === 0 && !props.workoutPresentation?.unassigned.length &&
       !props.sharedItems?.length && !props.diaryEnabled &&
-      !props.emptyCategoryPrompt && !props.footerCategoryPrompt) {
+      !props.emptyCategoryPrompt && !props.footerCategoryPrompt &&
+      !(props.openGymFocused && import.meta.env.VITE_OPENGYM_ACTIVITY_FUNCTION_ID === 'opengym_activity_preview')) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400">
         <p className="text-sm">No categories yet</p>
