@@ -125,6 +125,23 @@ The selected sample is **60 cases**, up from 48, while the canonical Chromium te
 
 The first 66-case Firefox trial discovered all 66 tests; **65 passed**, and the offline-first test's 1-second initial-UI assertion selected hidden duplicate calendar/status locators even though the failure screenshot showed the cached Home calendar and Checking connection controls visibly rendered. The test now filters for visible semantic matches. A subsequent 60-case run showed the 1-second initial-UI deadline was still flaky in Firefox: held-Appwrite startup marks measured Home mount at 1,329ms and owner-data-ready at 1,488ms. Firefox therefore gets a bounded 2.5-second initial-UI ceiling; Chromium retains the original 1-second assertion. The first trimmed 60-case run then exposed a test-file extraction omission: the memo exit test's shared `armExitTiming` helper remained in the mobile fixture. The helper is now included in the desktop Firefox fixture; this was test-harness wiring, not an application/browser regression. All four split-panel live-resize combinations passed that exploratory run, but added about 30 seconds of wall time; they remain Chromium-only rather than being retained in the budgeted Firefox sample. Existing split-panel Firefox coverage is unchanged. Firefox remains informational, separate from canonical acceptance, with two workers, zero-test guard, failure traces and the existing 10-minute cap. This does not claim real Android/iOS, installed-PWA, or physical trackpad coverage.
 
+### Firefox Phase 3 task candidate (issue #1009)
+
+The next **unaccepted** sample selects 64 cases (four more than the accepted 60):
+existing desktop category mouse-hold and drop-persistence behavior, and the
+left/grid plus right/screen split-panel live-resize combinations. The category
+mouse tests now use an explicit desktop browser context, while CDP-touch tests
+retain their mobile Chromium fixture. The other two split-panel combinations
+stay in Chromium. Canonical Chromium discovery remains 179 tests; browser
+assertions, runtime, required CI and Firefox worker count do not change.
+
+This candidate must pass focused verification and repeated exact-source Firefox
+runs on Ubuntu 24.04; record measured runtime before accepting extra Firefox
+coverage. If the runner exceeds the 2–3 minute informational wall-time target,
+trim or rebalance only the measured costly selection. Keep #2691 and #2700
+excluded until separately diagnosed. Task acceptance does not authorize stable
+Preview promotion to dev/main.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
