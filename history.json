@@ -5352,6 +5352,18 @@
       "title": "test(firefox): extend representative browser coverage to 64 cases (#1009)",
       "notes": "- Add existing desktop category mouse-hold and drop-persistence tests, plus two selected split-panel live resize combinations, to the independent Firefox lane. Retain all 179 Chromium browser cases, unchanged required Quality Gate and application/runtime. Focused #46686422055 SUCCESS; Firefox #46686423140 64/64 PASS in 1.6m, 2 workers. Refs #1009.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/b0d25c9b91d876a1dc7c428c29fefdd18c877fd0"
+    },
+    {
+      "id": "preview:169f2ff64afc76fe783c9f081ae5a5a8317e76c5",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "169f2ff64afc76fe783c9f081ae5a5a8317e76c5",
+      "lineageId": "169f2ff64afc76fe783c9f081ae5a5a8317e76c5",
+      "recordedAt": "2026-12-01T16:39:21.277Z",
+      "title": "test(firefox): extend independent selection to 66 and optimize install (#1009)",
+      "notes": "- Admit prewarmed year-grid snap with threshold-sized drag and Gecko fresh-transaction nested Widget scroll, preserving Chromium immediate handoff and unchanged 179 cases. Stabilize Chat Search/Send focus race; reduce Ubuntu24.04 pinned Firefox installation to 3s without skipping launch checks. Task Firefox 66/66, focused CI green. No app/backend/production changes. Refs #1009 #2691 #2700.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/169f2ff64afc76fe783c9f081ae5a5a8317e76c5"
     }
   ]
 }
