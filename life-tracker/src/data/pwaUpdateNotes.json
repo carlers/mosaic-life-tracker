@@ -97,15 +97,5 @@
       "Tap a workout to see larger metrics and edit its title or individual category before saving the import.",
       "Review duplicate and invalid rows without storing them; navigate through larger files without loading every card at once."
     ]
-  },
-  {
-    "version": "0.150.0",
-    "headline": "Workout tracking and category-colored calendar activity",
-    "changes": [
-      "Import independently recorded workouts from a local CSV, with source-use safeguards and duplicate review.",
-      "View workout history, distance, duration and pace, and edit a workout in a swipe-to-dismiss bottom sheet.",
-      "Show standalone completed workouts as category-colored blocks on your calendar; linked workouts appear only once.",
-      "Show category colors consistently in Mosaic selectors while keeping settings-only display labels outside startup loading."
-    ]
   }
 ]
