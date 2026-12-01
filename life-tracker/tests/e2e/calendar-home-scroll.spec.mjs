@@ -267,7 +267,7 @@ test('six-month Home heatmap keeps the last row visible on wide panes and scroll
   }
 });
 
-test('compact heatmap month cards opt into wallpaper-responsive glass with opaque fallback', async ({ page }) => {
+test('compact heatmap month cards opt into wallpaper-responsive glass with opaque fallback @firefox', async ({ page }) => {
   await page.setViewportSize({ width: 1728, height: 841 });
   const base = `${BASE_URL}/tests/e2e/calendar-home-scroll.html?scenario=compact`;
   await page.goto(base);

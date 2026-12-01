@@ -100,7 +100,7 @@ async function swipeMonth(page, direction, expectedIndex) {
 
 for (const height of ['grid', 'screen']) {
   for (const side of ['left', 'right']) {
-    test(`${side} panel retains focused month through live ${height} resize and reaches bottom${(side === 'left' && height === 'grid') || (side === 'right' && height === 'screen') ? ' @firefox' : ''}`, async ({ page }) => {
+    test(`${side} panel retains focused month through live ${height} resize and reaches bottom @firefox`, async ({ page }) => {
       await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?splitPanelProbe=${height}&side=${side}`);
       const viewport = page.locator('[data-route-swipe-horizontal-owner="true"]');
       await expect(viewport).toBeVisible();
@@ -252,7 +252,7 @@ for (const side of ['left', 'right']) {
   });
 }
 
-test('task and category rows stay in phase with divider motion rather than easing after each width update', async ({ page }) => {
+test('task and category rows stay in phase with divider motion rather than easing after each width update @firefox', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?splitPanelProbe=grid&side=right&splitRows=1`);
   await page.locator('[data-calendar-slide-index="30"] [data-calendar-day]').first().click();
   const panel = page.getByTestId('day-panel-motion-host');
