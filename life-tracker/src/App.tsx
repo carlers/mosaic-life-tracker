@@ -120,34 +120,41 @@ function routeContent(id: ProtectedPageId, page: ReactNode, fallback?: ReactNode
   return <RouteContent label={label} fallback={fallback}>{page}</RouteContent>;
 }
 
-const protectedPageElements: Record<ProtectedPageId, ReactNode> = {
-  home: routeContent('home', <HomeRoutePage />, <HomeRouteFallback />),
-  backlog: routeContent('backlog', <BacklogRoute />),
-  bucketList: routeContent('bucketList', <BucketListPage />),
-  bucketListDetail: routeContent('bucketListDetail', <BucketListDetailPage />),
-  explore: routeContent('explore', <ExploreRoutePage />),
-  friendCalendar: routeContent('friendCalendar', <FriendCalendarPage />),
-  notifications: routeContent('notifications', <NotificationsRoutePage />),
-  messages: routeContent('messages', <MessagesRoutePage />),
-  chat: routeContent('chat', <ChatPage />),
-  account: routeContent('account', <AccountRoutePage />),
-  settings: routeContent('settings', <SettingsRoutePage />),
-  settingsAccount: routeContent('settingsAccount', <SettingsRoutePage />),
-  settingsData: routeContent('settingsData', <SettingsRoutePage />),
-  settingsStorage: routeContent('settingsStorage', <StoragePage />),
-  settingsAbout: routeContent('settingsAbout', <SettingsRoutePage />),
-  releaseHistory: routeContent('releaseHistory', <ReleaseHistoryRoutePage />),
-  preferences: routeContent('preferences', <PreferencesRoutePage />),
-  preferenceAppearance: routeContent('preferenceAppearance', <PreferencesRoutePage />),
-  preferenceTasks: routeContent('preferenceTasks', <PreferencesRoutePage />),
-  preferenceDayView: routeContent('preferenceDayView', <PreferencesRoutePage />),
-  preferenceCalendar: routeContent('preferenceCalendar', <PreferencesRoutePage />),
-  preferenceDiary: routeContent('preferenceDiary', <PreferencesRoutePage />),
-  preferenceSocial: routeContent('preferenceSocial', <PreferencesRoutePage />),
-  preferenceNavigation: routeContent('preferenceNavigation', <PreferencesRoutePage />),
-  notificationSettings: routeContent('notificationSettings', <NotificationSettingsRoutePage />),
-  profile: routeContent('profile', <ProfileRoutePage />),
+const routePages: Record<ProtectedPageId, ReactNode> = {
+  home: <HomeRoutePage />,
+  backlog: <BacklogRoute />,
+  bucketList: <BucketListPage />,
+  bucketListDetail: <BucketListDetailPage />,
+  explore: <ExploreRoutePage />,
+  friendCalendar: <FriendCalendarPage />,
+  notifications: <NotificationsRoutePage />,
+  messages: <MessagesRoutePage />,
+  chat: <ChatPage />,
+  account: <AccountRoutePage />,
+  settings: <SettingsRoutePage />,
+  settingsAccount: <SettingsRoutePage />,
+  settingsData: <SettingsRoutePage />,
+  settingsStorage: <StoragePage />,
+  settingsAbout: <SettingsRoutePage />,
+  releaseHistory: <ReleaseHistoryRoutePage />,
+  preferences: <PreferencesRoutePage />,
+  preferenceAppearance: <PreferencesRoutePage />,
+  preferenceTasks: <PreferencesRoutePage />,
+  preferenceDayView: <PreferencesRoutePage />,
+  preferenceCalendar: <PreferencesRoutePage />,
+  preferenceDiary: <PreferencesRoutePage />,
+  preferenceSocial: <PreferencesRoutePage />,
+  preferenceNavigation: <PreferencesRoutePage />,
+  notificationSettings: <NotificationSettingsRoutePage />,
+  profile: <ProfileRoutePage />,
 };
+
+// Preserve the same Suspense/ErrorBoundary for every protected route.
+const protectedPageElements: Record<ProtectedPageId, ReactNode> = Object.fromEntries(
+  (Object.entries(routePages) as [ProtectedPageId, ReactNode][]).map(([id, page]) => [
+    id, routeContent(id, page, id === 'home' ? <HomeRouteFallback /> : undefined),
+  ]),
+) as Record<ProtectedPageId, ReactNode>;
 
 function App() {
   return (
