@@ -5340,6 +5340,18 @@
       "title": "perf(startup): preserve security-patched router size budget (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/e0852ed879da344308617880ad6b98fbaf925c27"
+    },
+    {
+      "id": "preview:b0d25c9b91d876a1dc7c428c29fefdd18c877fd0",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "b0d25c9b91d876a1dc7c428c29fefdd18c877fd0",
+      "lineageId": "b0d25c9b91d876a1dc7c428c29fefdd18c877fd0",
+      "recordedAt": "2026-12-01T16:13:38.150Z",
+      "title": "test(firefox): extend representative browser coverage to 64 cases (#1009)",
+      "notes": "- Add existing desktop category mouse-hold and drop-persistence tests, plus two selected split-panel live resize combinations, to the independent Firefox lane. Retain all 179 Chromium browser cases, unchanged required Quality Gate and application/runtime. Focused #46686422055 SUCCESS; Firefox #46686423140 64/64 PASS in 1.6m, 2 workers. Refs #1009.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/b0d25c9b91d876a1dc7c428c29fefdd18c877fd0"
     }
   ]
 }
