@@ -59,6 +59,11 @@ function BacklogRoute() {
     ? <UncompletedTasksPage /> : <BacklogPage />;
 }
 
+function skeletonBars(heights: readonly string[]): ReactNode {
+  return heights.map((height, index) =>
+    <div key={index} className={`${height} rounded-xl bg-[#1A1A1A]`} aria-hidden="true" />);
+}
+
 function RouteShellFallback({ label }: { label: string }) {
   const pageName = label.replace(/Page$/, "");
   return (
@@ -67,9 +72,7 @@ function RouteShellFallback({ label }: { label: string }) {
       role="status"
       aria-label={`Opening ${pageName}`}
     >
-      <div className="h-10 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-20 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-20 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
+      {skeletonBars(['h-10', 'h-20', 'h-20'])}
       <span className="sr-only">Opening {pageName}</span>
     </div>
   );
@@ -104,10 +107,7 @@ function HomeRouteFallback() {
       role="status"
       aria-label="Opening Home"
     >
-      <div className="h-10 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-24 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-24 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-16 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
+      {skeletonBars(['h-10', 'h-24', 'h-24', 'h-16'])}
     </div>
   );
 }
