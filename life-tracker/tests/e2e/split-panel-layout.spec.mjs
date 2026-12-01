@@ -100,7 +100,7 @@ async function swipeMonth(page, direction, expectedIndex) {
 
 for (const height of ['grid', 'screen']) {
   for (const side of ['left', 'right']) {
-    test(`${side} panel retains focused month through live ${height} resize and reaches bottom @firefox`, async ({ page }) => {
+    test(`${side} panel retains focused month through live ${height} resize and reaches bottom`, async ({ page }) => {
       await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?splitPanelProbe=${height}&side=${side}`);
       const viewport = page.locator('[data-route-swipe-horizontal-owner="true"]');
       await expect(viewport).toBeVisible();

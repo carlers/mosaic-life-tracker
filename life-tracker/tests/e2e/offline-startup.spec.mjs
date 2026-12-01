@@ -82,10 +82,14 @@ test('cached account renders locally while browser claims online and Appwrite is
   const startupStatus = page
     .getByRole('status', { name: 'Opening Home' })
     .or(page.getByRole('status', { name: 'Opening local data' }))
-    .or(page.getByRole('button', { name: 'Checking connection' }).first());
-  const calendar = page.getByRole('grid', { name: /calendar/ }).first();
+    .or(page.getByRole('button', { name: 'Checking connection' }));
+  const visibleStartupStatus = startupStatus.filter({ visible: true });
+  const calendar = page
+    .getByRole('grid', { name: /calendar/ })
+    .filter({ visible: true })
+    .first();
   await expect.poll(async () =>
-    (await startupStatus.count() > 0 && await startupStatus.first().isVisible()) ||
+    (await visibleStartupStatus.count() > 0) ||
     await calendar.isVisible(), { timeout: 1000 }).toBe(true);
 
   try {
