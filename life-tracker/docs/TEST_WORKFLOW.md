@@ -147,10 +147,18 @@ Preview promotion to dev/main.
 The diagnostic branch deliberately selects **66 Firefox cases** while preserving
 the 179-case Chromium selection: the dense prewarmed year-grid swipe now moves
 farther than the pager's 16% displacement threshold, and the existing nested
-Top Categories scroll test measures immediate, pointer-moved, and fresh wheel
-transactions. This is an **experiment**, not proof of restored Firefox nested
-scroll chaining or a product fix; do not accept the diagnostic-only assertion
-as a replacement for the unchanged Chromium stationary-pointer contract.
+Top Categories scroll test covers fresh wheel transactions while preserving the
+original strict stationary-pointer Chromium handoff assertion. In task trial
+`4227a650`, Gecko's immediate and pointer-moved synthetic wheels left the
+outer scrollTop at 126; after a fresh transaction, it moved to 252. This
+supports a transaction-affinity diagnosis but **does not prove** uninterrupted
+Firefox scroll chaining or a product fix. Issue #2691 remains open.
+
+The same trial passed both #2691/#2700 browser cases but failed an unrelated
+Chat Search → Send check (65/66 overall): the 80ms search autofocus intercepted
+the composer fill, visible in the failure screenshot and DOM snapshot. The
+fixture now waits for search autofocus before sending, without relaxing the
+send-from-search assertion. Re-run before accepting this branch.
 
 The informational workflow tests whether Ubuntu 24.04's preinstalled libraries
 can launch pinned Firefox without rerunning apt on every CI job. Browser launch
