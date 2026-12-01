@@ -83,6 +83,7 @@ test('cached account renders locally while browser claims online and Appwrite is
     .getByRole('status', { name: 'Opening Home' })
     .or(page.getByRole('status', { name: 'Opening local data' }))
     .or(page.getByRole('button', { name: 'Checking connection' }));
+  // Calendar months and duplicate connection controls can remain mounted but hidden.
   const visibleStartupStatus = startupStatus.filter({ visible: true });
   const calendar = page
     .getByRole('grid', { name: /calendar/ })
