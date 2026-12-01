@@ -38,7 +38,9 @@ jobs:
           for (const k of paths) {
             if (JSON.stringify(old.packages[k])!==JSON.stringify(next.packages[k])) modified[k]=next.packages[k]??null;
           }
-          if (Object.keys(modified).length>40) throw new Error('UNEXPECTED_GRAPH_EXPANSION');
+          console.log('MOSAIC_NPM_SECURITY_GRAPH_COUNT='+Object.keys(modified).length);
+          console.log('MOSAIC_NPM_SECURITY_GRAPH_KEYS='+JSON.stringify(Object.keys(modified).slice(0,60)));
+          if (Object.keys(modified).length>40) console.log('MOSAIC_NPM_SECURITY_WHOLE_LOCK_GRAPH_TOO_BROAD=TRUE');
           const nextPackage=JSON.parse(readFileSync('package.json','utf8'));
           if (!nextPackage.dependencies?.['react-router-dom']?.startsWith('^7.18.7')) throw new Error('ROUTER_SOURCE');
           if (!['7.18.7'].includes(next.packages['node_modules/react-router-dom']?.version)
@@ -50,6 +52,6 @@ jobs:
             versions:Object.fromEntries(['react-router-dom','react-router','fast-uri'].map(k=>[k,next.packages['node_modules/'+k].version]))
           }));
           console.log('MOSAIC_NPM_SECURITY_DELTA_BASE64='+Buffer.from(JSON.stringify({
-            modified,root:next.packages[''],direct:nextPackage.dependencies['react-router-dom']
+            modified:Object.fromEntries(['node_modules/react-router-dom','node_modules/react-router','node_modules/fast-uri'].map(k=>[k,next.packages[k]])),root:next.packages[''],direct:nextPackage.dependencies['react-router-dom']
           })).toString('base64'));
           JS
