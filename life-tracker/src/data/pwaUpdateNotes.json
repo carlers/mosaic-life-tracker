@@ -5,7 +5,8 @@
     "changes": [
       "On mobile, Back or Close while editing an unsaved Diary shows Discard on the left and Save on the right.",
       "Dismiss the confirmation by tapping outside or swiping it down to continue editing without losing the draft.",
-      "Update React Router and URI parsing dependencies to releases with security advisory fixes."
+      "Update React Router and URI parsing dependencies to releases with security advisory fixes.",
+      "Consolidate route-loading placeholders without changing their visible structure or accessibility labels."
     ]
   },
   {
