@@ -106,7 +106,7 @@ jobs:
       # TEMPORARY #2691 diagnostic on a dedicated task branch only.
       # Never admit this step to the stable informational workflow.
       - name: Compare Chromium natural wheel chaining (diagnostic only)
-        if: startsWith(github.ref, 'refs/heads/chatgpt/1009-firefox-wheel2691-diagnostic')
+        if: ${{ !cancelled() && startsWith(github.ref, 'refs/heads/chatgpt/1009-firefox-wheel2691-diagnostic') }}
         env:
           MOSAIC_E2E_BASE_URL: https://127.0.0.1:4173
         run: |
