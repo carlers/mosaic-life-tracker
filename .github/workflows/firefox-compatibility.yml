@@ -103,6 +103,16 @@ jobs:
         env:
           MOSAIC_E2E_BASE_URL: https://127.0.0.1:4173
         run: tests/e2e/node_modules/.bin/playwright test tests/e2e --config=playwright.firefox.config.mjs --project=firefox --reporter=line --grep-invert @performance
+      # TEMPORARY #2691 diagnostic on a dedicated task branch only.
+      # Never admit this step to the stable informational workflow.
+      - name: Compare Chromium natural wheel chaining (diagnostic only)
+        if: startsWith(github.ref, 'refs/heads/chatgpt/1009-firefox-wheel2691-diagnostic')
+        env:
+          MOSAIC_E2E_BASE_URL: https://127.0.0.1:4173
+        run: |
+          tests/e2e/node_modules/.bin/playwright install chromium
+          tests/e2e/node_modules/.bin/playwright test tests/e2e/widgets-native-wheel-diagnostic.spec.mjs --config=playwright.config.mjs --reporter=line --workers=1
+
       - name: Upload Firefox failure traces
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
