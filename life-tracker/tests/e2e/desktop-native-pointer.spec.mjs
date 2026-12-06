@@ -15,12 +15,10 @@ async function dragWithMouse(page, locator, deltaX, deltaY = 0) {
 
   await page.mouse.move(startX, startY);
   await page.mouse.down();
-  for (let step = 1; step <= 10; step += 1) {
-    await page.mouse.move(
-      startX + (deltaX * step) / 10,
-      startY + (deltaY * step) / 10
-    );
-  }
+  // Issue one continuous held-pointer trajectory. Separate mouse.move
+  // commands introduce browser-dependent gesture gaps that can turn the
+  // same long-distance swipe into a series of interrupted movements.
+  await page.mouse.move(startX + deltaX, startY + deltaY, { steps: 14 });
   await page.mouse.up();
 }
 
