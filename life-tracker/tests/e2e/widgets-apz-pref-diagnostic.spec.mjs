@@ -3,6 +3,9 @@ import { expect, firefox, test } from '@playwright/test';
 const BASE = process.env.MOSAIC_E2E_BASE_URL ?? 'https://127.0.0.1:4173';
 const VIEWPORT = { width: 1000, height: 800 };
 
+// The isolated HTTPS browser fixture uses a local self-signed certificate.
+test.use({ ignoreHTTPSErrors: true });
+
 // Diagnostic only (#2691): compare a real Mosaic nested scrollport with a
 // deliberately plain, non-Swiper page under default and shortened Gecko wheel
 // transactions. Do not merge this file into the stable Firefox Preview.
