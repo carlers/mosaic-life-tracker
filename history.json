@@ -5460,6 +5460,18 @@
       "title": "test(firefox): native Calendar sticky, overflow, and switch geometry coverage (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/974ea1f11a1025cf76e653d2077dbcfd3f484e61"
+    },
+    {
+      "id": "preview:904f048726d4e28a43a4d658b9e4aeecfc48f66a",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "904f048726d4e28a43a4d658b9e4aeecfc48f66a",
+      "lineageId": "904f048726d4e28a43a4d658b9e4aeecfc48f66a",
+      "recordedAt": "2026-12-06T18:40:53.324Z",
+      "title": "test(firefox): native compact Calendar paging and Todo overflow contracts (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/904f048726d4e28a43a4d658b9e4aeecfc48f66a"
     }
   ]
 }
