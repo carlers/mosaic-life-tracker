@@ -494,3 +494,19 @@ When optimizing the suite, compare wall time and runner critical path rather tha
 a lower raw test count. Fewer tests are useful only when confidence is preserved or improved.
 
 Historical timings and assertion maps remain available in Git history.
+
+### Firefox Phase 9 native Diary Back and portal candidate (#1009)
+
+Rehome two **existing** Chromium browser tests (not duplicate them) from the
+mobile-emulated Diary fixture to `diary-sheet-exit-firefox.spec.mjs` using a
+412x915 native desktop browser context. The original assertions still verify
+Discard/Save/Back cancellation and reopening, and animated Diary portal cleanup
+after nested Reply and Escape. Firefox is added to these two cross-engine tests
+only; other touch/visual-viewport tests stay in their original mobile fixture.
+No application, backend, CI dependency or mandatory Chromium behavior changes.
+
+This is a candidate for **79 Firefox** vs the accepted **77**, with **179
+Chromium** unchanged. Admit it only after exact task focused and Firefox green,
+then stable Preview exact-SHA canonical Chromium/Firefox CI and Vercel readiness.
+Keep the Firefox workflow independent/informational; #2691 still requires
+physical desktop Firefox wheel-handoff verification.
