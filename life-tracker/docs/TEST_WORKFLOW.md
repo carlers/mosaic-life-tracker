@@ -247,6 +247,25 @@ entering either edge, moves the held pointer back inside as soon as that
 date appears, and still checks forward/reverse navigation, the carried
 overlay, clean mouse release and no autonomous movement afterward.
 
+### Firefox Phase 8 nested modal history coverage (#1009)
+
+Two existing browser contracts are rehomed rather than duplicated from the
+Android-user-agent `bottom-sheet-history.spec.mjs` fixture into the existing
+native-desktop `bottom-sheet-history-firefox.spec.mjs` fixture: stacked
+Back/foreground paint order and a data-backed message sheet's animated exit.
+These contracts use browser history, computed paint stacking, and exit
+lifecycle only; neither requires Android CDP touch injection. The remaining
+header touch-drag contract stays exclusively in the Android Chromium fixture.
+
+This candidate raises the independent Firefox informational selection from
+75 to **77**, with the canonical Chromium selection still **179**. The two
+assertions remain unchanged apart from their Firefox selection tags. No app
+runtime, Android gesture semantics, global timeout, required CI dependency,
+backend or production release configuration changes. Native-browser suite
+acceptance requires task Firefox 77/77 and focused CI before Preview squash,
+then canonical Chromium 179/179, Firefox 77/77, exact Vercel READY/alias and
+device follow-up; the separate #2691 Gecko wheel investigation remains open.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
