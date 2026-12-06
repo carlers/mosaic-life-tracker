@@ -5448,6 +5448,18 @@
       "title": "test(firefox): native nested-sheet geometry and inline overflow coverage (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/6816364d0b3dd0e014f5751218e193e2b9e508d1"
+    },
+    {
+      "id": "preview:974ea1f11a1025cf76e653d2077dbcfd3f484e61",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "974ea1f11a1025cf76e653d2077dbcfd3f484e61",
+      "lineageId": "974ea1f11a1025cf76e653d2077dbcfd3f484e61",
+      "recordedAt": "2026-12-06T18:35:14.283Z",
+      "title": "test(firefox): native Calendar sticky, overflow, and switch geometry coverage (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/974ea1f11a1025cf76e653d2077dbcfd3f484e61"
     }
   ]
 }
