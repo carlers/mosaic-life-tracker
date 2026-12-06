@@ -585,3 +585,22 @@ browser preference changes. Full task focused and Firefox proof required before
 stable Preview squash, followed by canonical Chromium/Firefox and Vercel
 READY/alias exact-tree confirmation. Physical #2691 nested-wheel handoff is
 not established by these desktop headless contracts.
+
+### Firefox Phase 14 native sheet mount, category editor and responsive layout candidate (#1009)
+
+Rehome four existing Chromium browser-only cases to native desktop Firefox
+at a 412x915 viewport: Calendar first Day View open commits a visible shell
+before slides load; Day View task rows remain interactive after a clean close
+and reopen; responsive full sheet retains phone backdrop/close ownership and
+fills the 1024px tablet viewport; and category edit menus expand/switch without
+overlapping adjacent rows during 28 animation frames. The existing real
+browser geometry, focus and scroll assertions and the original stability
+helper are preserved; CDP/touch tests remain Chromium mobile.
+
+Candidate informational Firefox increases **96→100**, while canonical Chromium
+remains **179**. No application/backend, browser preferences, CI dependencies,
+workers, version or release code changes. Require focused+Firefox100/100
+task success, previously accepted stable Preview canonical/Firefox, then a
+squashed stable Preview merge with full exact-tree canonical Chromium179/179,
+Firefox100/100 and Vercel READY/alias evidence. Physical Firefox wheel
+handoff #2691 remains a separate manual acceptance requirement.

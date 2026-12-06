@@ -1138,50 +1138,6 @@ test('owner task memo is visible and double/triple tap shortcuts reach edit surf
 });
 
 // Regression: §2 (closed Day View destroys task drag runtime; reopen starts from live tasks).
-test('DayView task rows are interactive on first open and after a clean runtime rebuild', async ({ page }) => {
-  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
-
-  await page.getByTestId('open-day-view-sheet').click();
-
-  let dialog = page.getByRole('dialog', {
-    name: 'Tuesday, September 15, 2026',
-  });
-  await expect(dialog).toBeVisible();
-  await waitForStableVerticalPosition(dialog);
-  await expect(
-    dialog.locator('[data-task-reorder-runtime="true"]')
-  ).toHaveCount(1);
-
-  let title = dialog.getByRole('button', {
-    name: 'Task 1.1',
-    exact: true,
-  });
-  await expect(title).toBeVisible();
-
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-
-  await page.getByTestId('open-day-view-sheet').click();
-  dialog = page.getByRole('dialog', {
-    name: 'Tuesday, September 15, 2026',
-  });
-  await expect(dialog).toBeVisible();
-  await waitForStableVerticalPosition(dialog);
-  await expect(
-    dialog.locator('[data-task-reorder-runtime="true"]')
-  ).toHaveCount(1);
-
-  title = dialog.getByRole('button', {
-    name: 'Task 1.1',
-    exact: true,
-  });
-  await expect(title).toBeVisible();
-  await title.click();
-
-  await expect(
-    page.getByRole('dialog', { name: 'Task 1.1' })
-  ).toBeVisible();
-});
 
 // Regression: §2 (Day View reopens cleanly after sheet teardown).
 test('DayView reopens on another and the same date after teardown', async ({ page }) => {
@@ -1392,49 +1348,6 @@ test('blank lower sheet area swipes to the adjacent day', async ({ page }) => {
 });
 
 // Regression: §2/§13 (phone full sheets preserve backdrop; tablet full sheets fill the viewport).
-test('full sheet leaves a phone backdrop, closes from it, and fills tablet height', async ({ page }) => {
-  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html`);
-  await page.getByTestId('open-full-sheet').click();
-
-  let dialog = page.getByRole('dialog', { name: 'Responsive test sheet' });
-  const phoneViewport = page.viewportSize();
-  if (!phoneViewport) throw new Error('Missing phone viewport');
-
-  await expect.poll(async () => {
-    const box = await dialog.boundingBox();
-    if (!box) return null;
-    return {
-      leavesBackdrop: box.y > 0 && box.height < phoneViewport.height,
-      bottomGap: Math.abs(box.y + box.height - phoneViewport.height),
-    };
-  }).toEqual({
-    leavesBackdrop: true,
-    bottomGap: expect.any(Number),
-  });
-
-  await expect.poll(async () => {
-    const box = await dialog.boundingBox();
-    return box ? Math.abs(box.y + box.height - phoneViewport.height) : Infinity;
-  }).toBeLessThanOrEqual(1);
-
-  await page.mouse.click(10, 10);
-  await expect(dialog).toHaveCount(0);
-
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.getByTestId('open-full-sheet').click();
-  dialog = page.getByRole('dialog', { name: 'Responsive test sheet' });
-  const tabletViewport = page.viewportSize();
-  if (!tabletViewport) throw new Error('Missing tablet viewport');
-
-  await expect.poll(async () => {
-    const box = await dialog.boundingBox();
-    if (!box) return false;
-    return (
-      box.y <= 1 &&
-      box.height >= tabletViewport.height - 1
-    );
-  }).toBe(true);
-});
 
 test('todo calendar day tap selects the day without changing friend or month', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html`);
@@ -1948,101 +1861,6 @@ test('mouse drag over a task title swipes the Day View instead of being trapped 
 // #640: actual CalendarBody/DayCell first tap must paint the sheet shell
 // before running the expensive DayViewSheet subtree. This is an ordering
 // contract, not a machine-dependent millisecond performance budget.
-test('Calendar first sheet open commits a shell before Day View slides', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-09-15T12:00:00Z'));
-  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy&calendarPath=1`);
-  const calendar = page.getByTestId('real-calendar-cold-probe');
-  const day = calendar.locator('button[aria-label*="September 15, 2026"]').first();
-  await expect(day).toBeVisible();
-  await expect(calendar).toHaveAttribute('data-module-ready', 'true');
-  const result = await page.evaluate(async () => {
-    const dayCell = document.querySelector(
-      '[data-testid="real-calendar-cold-probe"] button[aria-label*="September 15, 2026"]'
-    );
-    if (!(dayCell instanceof HTMLButtonElement)) throw new Error('Calendar day unavailable');
-    let shellBeforeContent = false;
-    let sawContent = false;
-    const inspect = () => {
-      const shell = document.querySelector('[role="dialog"]');
-      const content = document.querySelector('[role="dialog"] [data-testid="day-swiper"]');
-      if (shell && !content) shellBeforeContent = true;
-      if (content) sawContent = true;
-    };
-    const observer = new MutationObserver(inspect);
-    observer.observe(document.body, { childList: true, subtree: true });
-    window.__mosaicFlushCalendarClick(() => dayCell.click());
-    const sameCommitShell = Boolean(document.querySelector('[role="dialog"]'));
-    const start = performance.now();
-    while (!sawContent && performance.now() - start < 5000) {
-      await new Promise(requestAnimationFrame);
-      inspect();
-    }
-    observer.disconnect();
-    return { shellBeforeContent, sawContent, sameCommitShell };
-  });
-  expect(result.sameCommitShell).toBe(true);
-  expect(result.sawContent).toBe(true);
-  expect(result.shellBeforeContent).toBe(true);
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.mouse.click(5, 5);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await day.click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-});
-
-// Browser geometry regression: animate real height, not reordered sibling transforms.
-test('category editors expand and switch without overlapping adjacent categories', async ({ page }) => {
-  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?categoryMotion`);
-  const selector = '[data-testid="category-editor-motion-probe"] li[aria-label$=" category"]';
-  const rows = page.locator(selector);
-  await expect(rows).toHaveCount(3);
-
-  async function sampleTransition(editIndex, interruptIndex = null) {
-    return page.evaluate(async ({ editIndex, interruptIndex, selector }) => {
-      const items = Array.from(document.querySelectorAll(selector));
-      const openEditor = async (row) => {
-        const options = row.querySelector('button[aria-label^="Options for "]');
-        if (!options) throw new Error('Category action trigger missing');
-        options.click();
-        await new Promise(requestAnimationFrame);
-        const edit = Array.from(row.querySelectorAll('[role="dialog"] button'))
-          .find(button => button.textContent?.trim() === 'Edit category');
-        if (!edit) throw new Error('Edit category action missing from menu');
-        edit.click();
-      };
-      const heightsBefore = items.map(el => el.getBoundingClientRect().height);
-      await openEditor(items[editIndex]);
-      let maximumOverlap = 0;
-      let finalHeights = [];
-      for (let frame = 0; frame < 28; frame++) {
-        await new Promise(requestAnimationFrame);
-        if (frame === 5 && interruptIndex !== null) {
-          await openEditor(items[interruptIndex]);
-        }
-        const boxes = items.map(el => el.getBoundingClientRect());
-        finalHeights = boxes.map(box => box.height);
-        for (let index = 0; index + 1 < boxes.length; index++) {
-          maximumOverlap = Math.max(maximumOverlap, boxes[index].bottom - boxes[index + 1].top);
-        }
-      }
-      return { heightsBefore, finalHeights, maximumOverlap };
-    }, { editIndex, interruptIndex, selector });
-  }
-
-  const opening = await sampleTransition(0);
-  expect(opening.maximumOverlap).toBeLessThan(1);
-  expect(opening.finalHeights[0]).toBeGreaterThan(opening.heightsBefore[0] + 100);
-
-  const switching = await sampleTransition(1);
-  expect(switching.maximumOverlap).toBeLessThan(1);
-  expect(switching.finalHeights[1]).toBeGreaterThan(switching.heightsBefore[1] + 100);
-  expect(switching.finalHeights[0]).toBeLessThan(switching.heightsBefore[0] - 100);
-
-  const interrupted = await sampleTransition(0, 2);
-  expect(interrupted.maximumOverlap).toBeLessThan(1);
-  await expect(rows.nth(2).getByRole('textbox', { name: 'Name' })).toBeVisible();
-  await expect(rows.nth(0).getByRole('textbox', { name: 'Name' })).toHaveCount(0);
-});
 
 
 test('native touch shortcuts respect inactive nav and active scroll boundaries', async ({ page }) => {
