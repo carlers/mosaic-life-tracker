@@ -567,3 +567,21 @@ workers or browser preferences changed. Task focused and Firefox must pass
 before squash into the already accepted stable Firefox Preview, followed by
 full canonical/Firefox and exact Vercel READY/alias readback. Issue #2691
 physical Firefox continuous nested-wheel confirmation is independent.
+
+### Firefox Phase 13 native route-paint and legacy reorder readiness candidate (#1009)
+
+Rehome four existing Chromium browser-only cases into Firefox's native
+desktop context: chat entrance/exit must preserve outgoing route viewport
+geometry (1); centered comfortable and wide routes must not paint into
+side gutters while preserving the main vertical scroll owner and overlay
+visibility (2); and untouched RxDocument-backed task rows remain visible,
+readable and non-dragging before the first reorder gesture (1). Preserve all
+original assertions, fixture roles, screenshot comparison and test comments.
+Android CDP/touch interactions remain in the original Chromium fixture.
+
+Candidate independent informational selection **96 Firefox** vs canonical
+**179 Chromium** unchanged; no app/backend, CI dependencies, worker count or
+browser preference changes. Full task focused and Firefox proof required before
+stable Preview squash, followed by canonical Chromium/Firefox and Vercel
+READY/alias exact-tree confirmation. Physical #2691 nested-wheel handoff is
+not established by these desktop headless contracts.
