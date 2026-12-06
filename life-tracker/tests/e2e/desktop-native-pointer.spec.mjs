@@ -51,6 +51,26 @@ async function waitForStableVerticalPosition(locator) {
     .toBeGreaterThanOrEqual(2);
 }
 
+// Headless Firefox reports neither a fine nor coarse pointer on Linux even
+// though Playwright drives a real desktop mouse context. Mirror a fine-pointer
+// desktop device ONLY in those Firefox fixtures; production capability checks
+// and the normal Chromium browser context remain untouched.
+async function emulateFineDesktopPointerInFirefox(page, browserName) {
+  if (browserName !== 'firefox') return;
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window);
+    if (match('(any-pointer: fine)').matches ||
+        match('(any-pointer: coarse)').matches) return;
+    window.matchMedia = query => {
+      const media = match(query);
+      if (query === '(any-pointer: fine)') {
+        Object.defineProperty(media, 'matches', { configurable: true, value: true });
+      }
+      return media;
+    };
+  });
+}
+
 test.describe('desktop pointer ownership — no touch emulation', () => {
   test.use({
     isMobile: false,
@@ -58,7 +78,8 @@ test.describe('desktop pointer ownership — no touch emulation', () => {
     viewport: { width: 1280, height: 840 },
   });
 
-test('desktop Calendar trackpad stays within prepared grids through repeated swipes', async ({ page }) => {
+test('desktop Calendar trackpad stays within prepared grids through repeated swipes @firefox', async ({ page, browserName }) => {
+  await emulateFineDesktopPointerInFirefox(page, browserName);
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html`);
   const title = page.getByTestId('calendar-title');
   const viewport = page.getByTestId('calendar-region').locator('[data-route-swipe-horizontal-owner="true"]');
@@ -184,7 +205,8 @@ test('held mouse task drag advances Day View at right edge and ends at mouseup @
   await expect(page.locator('[data-cross-day-drag-overlay="true"]')).toHaveCount(0);
 });
 
-test('desktop Day View trackpad settles rapidly and accepts repeated swipes', async ({ page }) => {
+test('desktop Day View trackpad settles rapidly and accepts repeated swipes @firefox', async ({ page, browserName }) => {
+  await emulateFineDesktopPointerInFirefox(page, browserName);
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
   await page.getByTestId('open-day-view-sheet').click();
   const dialog = page.getByRole('dialog');
@@ -226,7 +248,7 @@ test('desktop Day View trackpad settles rapidly and accepts repeated swipes', as
   expect(await swiper.evaluate(node => node.scrollLeft)).toBe(0);
 });
 
-test('ordinary mouse Day View swipe stops following cursor when button is released', async ({ page }) => {
+test('ordinary mouse Day View swipe stops following cursor when button is released @firefox', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
   await page.getByTestId('open-day-view-sheet').click();
   const dialog = page.getByRole('dialog');
@@ -238,7 +260,14 @@ test('ordinary mouse Day View swipe stops following cursor when button is releas
   const title = swiper.locator('.swiper-slide-active').getByRole('button', {
     name: 'Task 1.1', exact: true,
   });
-  await dragWithMouse(page, title, -240);
+  const taskBox = await title.boundingBox();
+  if (!taskBox) throw Error('Missing mouse swipe target');
+  // Long-swipe acceptance is 45% of Swiper width. 240px on this 1246px
+  // desktop sheet is a short fling whose velocity depends on browser timing.
+  const distance = Math.ceil(bounds.width * 0.50);
+  expect(taskBox.x + taskBox.width / 2 - distance,
+    'Pointer must remain inside the viewport throughout the swipe').toBeGreaterThan(0);
+  await dragWithMouse(page, title, -distance);
   await expect(dialog.locator('.swiper-slide-active')).toContainText('Wednesday, September 16, 2026');
   await page.mouse.move(bounds.x + bounds.width - 9, bounds.y + bounds.height / 2, { steps: 12 });
   await page.waitForTimeout(1100);
@@ -247,7 +276,7 @@ test('ordinary mouse Day View swipe stops following cursor when button is releas
 });
 
 
-test('desktop Day View mouse release continues one native settle and arrow keys remain responsive', async ({ page }) => {
+test('desktop Day View mouse release continues one native settle and arrow keys remain responsive @firefox', async ({ page }) => {
   await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?perf=heavy`);
   await page.getByTestId('open-day-view-sheet').click();
   const dialog = page.getByRole('dialog');
@@ -263,9 +292,13 @@ test('desktop Day View mouse release continues one native settle and arrow keys 
   const initialX = await track.evaluate(node => node.getBoundingClientRect().left);
   const x = box.x + box.width / 2;
   const y = box.y + Math.min(box.height / 2, 18);
+  const viewport = await swiper.boundingBox();
+  if (!viewport) throw Error('Missing Day View swipe viewport');
+  const distance = Math.ceil(viewport.width * 0.50);
+  expect(x - distance, 'Pointer must remain inside the viewport').toBeGreaterThan(0);
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x - 230, y, { steps: 14 });
+  await page.mouse.move(x - distance, y, { steps: 14 });
   const heldX = await track.evaluate(node => node.getBoundingClientRect().left);
   expect(heldX).toBeLessThan(initialX - 30);
 
