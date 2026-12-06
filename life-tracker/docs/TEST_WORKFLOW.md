@@ -495,18 +495,22 @@ a lower raw test count. Fewer tests are useful only when confidence is preserved
 
 Historical timings and assertion maps remain available in Git history.
 
-### Firefox Phase 9 native Diary Back and portal candidate (#1009)
+### Firefox Phase 9 native Memo row preservation and Diary portal candidate (#1009)
 
-Rehome two **existing** Chromium browser tests (not duplicate them) from the
-mobile-emulated Diary fixture to `diary-sheet-exit-firefox.spec.mjs` using a
-412x915 native desktop browser context. The original assertions still verify
-Discard/Save/Back cancellation and reopening, and animated Diary portal cleanup
-after nested Reply and Escape. Firefox is added to these two cross-engine tests
-only; other touch/visual-viewport tests stay in their original mobile fixture.
-No application, backend, CI dependency or mandatory Chromium behavior changes.
+Rehome two **existing** Chromium browser assertions (without duplication) to a
+412x915 native desktop Firefox context in `diary-sheet-exit-firefox.spec.mjs`:
+Memo opens over Day View without remounting actual category/task rows, and Diary
+preserves its portal through nested Reply/Escape and animated exit. The original
+assertions are unchanged apart from Firefox selection tags.
 
-This is a candidate for **79 Firefox** vs the accepted **77**, with **179
-Chromium** unchanged. Admit it only after exact task focused and Firefox green,
-then stable Preview exact-SHA canonical Chromium/Firefox CI and Vercel readiness.
-Keep the Firefox workflow independent/informational; #2691 still requires
-physical desktop Firefox wheel-handoff verification.
+The first task trial had 78/79 Firefox pass but exposed that the unrelated
+mobile-specific dirty Diary Back confirmation requires mobile emulation:
+Firefox's native **desktop** context did not show the Save changes prompt.
+It remains unchanged in the mobile Chromium fixture; do not drop its
+assertions or claim native desktop Firefox coverage for that mobile behavior.
+
+This corrected candidate selects **79 Firefox** vs accepted 77 with **179
+Chromium** unchanged. No product/runtime, mobile emulator, required CI or
+backend changes. Require exact task focused and Firefox green, then canonical
+Chromium and Firefox repeat on stable Preview with exact Vercel readiness.
+Keep #2691 physical Gecko scroll-handoff verification open.
