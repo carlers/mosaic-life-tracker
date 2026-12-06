@@ -604,3 +604,23 @@ task success, previously accepted stable Preview canonical/Firefox, then a
 squashed stable Preview merge with full exact-tree canonical Chromium179/179,
 Firefox100/100 and Vercel READY/alias evidence. Physical Firefox wheel
 handoff #2691 remains a separate manual acceptance requirement.
+
+### Firefox Phase 15 native trackpad/route ownership candidate (#1009)
+
+Rehome four existing browser-only Chromium contracts, without duplicated
+assertions, into a Firefox-native desktop Playwright fixture at 412x915:
+Alerts' vertical activity scrollport must permit horizontal navigation,
+the primary route compositor honors horizontal/vertical wheel and friend
+detail edge rules, the Home friend carousel follows horizontal trackpad
+movement while nested Calendar retains wheel ownership, and Calendar/Todo
+horizontal wheel navigation does not advance the friend carousel. Original
+assertions and momentum cooldown remain intact; add only Firefox selectors.
+No global browser timeout, Firefox preferences, input-device simulation,
+application/backend code, or mandatory CI dependency changes.
+
+Candidate informational Firefox **104** (100+4), canonical Chromium **179**
+unchanged. Require focused and independent exact-task Firefox104/104 pass,
+then stable Preview canonical Chromium179/179 + Firefox104/104 repeat and
+official READY/alias verification before acceptance. Synthetic wheel events
+do **not** resolve #2691's physical Firefox Top Categories boundary handoff;
+leave that separate issue open for explicit owner observations.
