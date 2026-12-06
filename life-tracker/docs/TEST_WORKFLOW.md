@@ -550,3 +550,20 @@ changes. Accept only after exact focused + Firefox 88/88 task, then the stable
 Preview canonical Chromium 179/179, Firefox 88/88 repeat and official exact-SHA
 Vercel READY/alias evidence. Headless desktop does not replace physical Firefox
 wheel/trackpad acceptance for #2691; leave that issue open pending observation.
+
+### Firefox Phase 12 compact Todo/Diary paging and calendar overflow candidate (#1009)
+
+Rehome four existing Chromium browser-only contracts to native desktop Firefox
+at compact viewport 412x915: **two** compact Todo/Diary calendar distant Today
+jump and 68 rapid month-arrow cases (real grid must never go blank), **one**
+Todo selected-day content ownership case (no nested vertical scrollport), and
+**one** six-week Todo calendar clipping/reachability case. Keep original
+assertions, fixtures and rationale; only add Firefox selection tags. Existing
+CDP touch swipe, Android Back and keyboard tests remain Chromium mobile.
+
+Candidate informational Firefox selection is **92** (88+4), with Chromium
+unchanged at **179**. No runtime/backend, version, required CI, Firefox
+workers or browser preferences changed. Task focused and Firefox must pass
+before squash into the already accepted stable Firefox Preview, followed by
+full canonical/Firefox and exact Vercel READY/alias readback. Issue #2691
+physical Firefox continuous nested-wheel confirmation is independent.
