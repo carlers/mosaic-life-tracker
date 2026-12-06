@@ -514,3 +514,20 @@ Chromium** unchanged. No product/runtime, mobile emulator, required CI or
 backend changes. Require exact task focused and Firefox green, then canonical
 Chromium and Firefox repeat on stable Preview with exact Vercel readiness.
 Keep #2691 physical Gecko scroll-handoff verification open.
+
+### Firefox Phase 10 native nested-sheet motion and inline overflow candidate (#1009)
+
+Rehome four existing browser-geometry and wheel-scroll cases (without duplicate
+Chromium tests) into the native desktop 412x915 Firefox fixture: nested action
+exit restores parent geometry without late scale animation, opening a Memo
+keeps Day View task/category row bounding boxes stationary across 36 frames,
+and inline Todo and Diary scrolling still reaches the final task after a
+substantial diary entry arrives after Swiper's first size measurement.
+Assertions remain unchanged apart from Firefox tags. All tests depend on browser
+rendering or scroll ownership; the separate mobile-keyboard viewport and dirty
+Diary Back tests stay in their original Chromium mobile fixture.
+
+Candidate target is **83 Firefox**, **179 Chromium**, with no production code,
+backend, dependencies, required CI edges or release promotion. Require task
+focused and Firefox gates, then complete stable Preview acceptance and exact
+Vercel READY + alias verification. Keep #2691 physical Firefox wheel handoff open.
