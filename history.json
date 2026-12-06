@@ -5412,6 +5412,18 @@
       "title": "test(firefox): prevent cross-day held-drag edge overshoot (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/d2a05aa3e47f40be8735e077d5d36d3f6fd4760e"
+    },
+    {
+      "id": "preview:2f340801e03a7d3e4c41142ad08ee419389bb46b",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "2f340801e03a7d3e4c41142ad08ee419389bb46b",
+      "lineageId": "2f340801e03a7d3e4c41142ad08ee419389bb46b",
+      "recordedAt": "2026-12-06T12:07:12.626Z",
+      "title": "test(firefox): native stacked-modal paint and message Back history coverage (#1009)",
+      "notes": "- Rehome two existing non-CDP sheet paint/exit browser contracts into native Firefox/Chromium desktop fixture, retaining Android CDP touch-drag test in original mobile fixture. Adds two Firefox informational cases (75→77) with unchanged Chromium count (179) and original assertions. Task Firefox 77/77 passed in 2.4m, focused CI successful. No runtime, security, backend or required CI changes. Refs #1009 #2691.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/2f340801e03a7d3e4c41142ad08ee419389bb46b"
     }
   ]
 }
