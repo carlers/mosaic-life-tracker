@@ -5388,6 +5388,18 @@
       "title": "test(firefox): rehome native desktop mouse regressions; select 71 cases (#1009)",
       "notes": "- Preserve all five existing Chromium native desktop pointer contracts while rehoming them out of Android-emulated fixture. Admit held mouse cross-day drag in independent Firefox lane; retain four red or intermittent Gecko navigation cases Chromium-only under investigation #2715 and #2716. Firefox task 71/71 passed with two workers, unchanged 179 Chromium cases and mandatory CI. No runtime, backend, package or Production change. Refs #1009.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/6ff26e567f4236f448d44caeb9a88764e267483d"
+    },
+    {
+      "id": "preview:4d1a2027c597597ef6a3d47f0df11d7c992378bc",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "4d1a2027c597597ef6a3d47f0df11d7c992378bc",
+      "lineageId": "4d1a2027c597597ef6a3d47f0df11d7c992378bc",
+      "recordedAt": "2026-12-06T09:10:58.902Z",
+      "title": "docs(pwa): v0.156.1 WebSocket security maintenance note (#2721)",
+      "notes": "- Honor first-parent same-version PWA release-note freshness by updating the exact v0.156.1 release catalog entry to describe the patched WebSocket dependency delivered by PR #2722. Preserve 11 earlier notes and existing package/source versions to avoid v0.156.2 release-candidate collision. Focused CI successful. Full exact-SHA canonical and Firefox verification required before Preview acceptance. Refs #2721 #1009.",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/4d1a2027c597597ef6a3d47f0df11d7c992378bc"
     }
   ]
 }
