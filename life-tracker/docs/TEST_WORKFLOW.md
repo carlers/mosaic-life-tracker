@@ -494,3 +494,23 @@ When optimizing the suite, compare wall time and runner critical path rather tha
 a lower raw test count. Fewer tests are useful only when confidence is preserved or improved.
 
 Historical timings and assertion maps remain available in Git history.
+
+### Firefox Phase 9 native Memo row preservation and Diary portal candidate (#1009)
+
+Rehome two **existing** Chromium browser assertions (without duplication) to a
+412x915 native desktop Firefox context in `diary-sheet-exit-firefox.spec.mjs`:
+Memo opens over Day View without remounting actual category/task rows, and Diary
+preserves its portal through nested Reply/Escape and animated exit. The original
+assertions are unchanged apart from Firefox selection tags.
+
+The first task trial had 78/79 Firefox pass but exposed that the unrelated
+mobile-specific dirty Diary Back confirmation requires mobile emulation:
+Firefox's native **desktop** context did not show the Save changes prompt.
+It remains unchanged in the mobile Chromium fixture; do not drop its
+assertions or claim native desktop Firefox coverage for that mobile behavior.
+
+This corrected candidate selects **79 Firefox** vs accepted 77 with **179
+Chromium** unchanged. No product/runtime, mobile emulator, required CI or
+backend changes. Require exact task focused and Firefox green, then canonical
+Chromium and Firefox repeat on stable Preview with exact Vercel readiness.
+Keep #2691 physical Gecko scroll-handoff verification open.
