@@ -177,17 +177,30 @@ test('held mouse task drag advances Day View at right edge and ends at mouseup @
     const beyondLeft = bounds.x - 30;
     expect(beyondRight).toBeLessThan(1280);
     expect(beyondLeft).toBeGreaterThan(0);
-    await page.mouse.move(beyondRight, y, { steps: 9 });
+    // Edge navigation intentionally repeats while held. Watch the destination
+    // BEFORE entering each edge and leave that edge as soon as the exact day
+    // is observed, rather than polling while the repeat timer keeps running.
+    const waitForActiveDay = (day) => page.waitForFunction((expected) => {
+      const active = document.querySelector('[data-testid="day-swiper"] .swiper-slide-active');
+      return Boolean(active?.textContent?.includes(expected));
+    }, day, { timeout: 6500 });
+    const reachedNext = waitForActiveDay('Wednesday, September 16, 2026');
+    await page.mouse.move(beyondRight, y, { steps: 3 });
+    await reachedNext;
+    await page.mouse.move(bounds.x + bounds.width * 0.5, y, { steps: 2 });
     await expect(dialog.locator('.swiper-slide-active')).toContainText(
-      'Wednesday, September 16, 2026', { timeout: 6500 },
+      'Wednesday, September 16, 2026',
     );
     await expect(page.locator('[data-cross-day-drag-overlay="true"]')).toBeVisible();
-    // Crossing outside the other side reverses without lifting.
-    await page.mouse.move(beyondLeft, y, { steps: 9 });
+    // Crossing outside the other side reverses without lifting. Return inside
+    // immediately after reaching the original day to avoid repeated reversals.
+    const reachedOriginal = waitForActiveDay('Tuesday, September 15, 2026');
+    await page.mouse.move(beyondLeft, y, { steps: 3 });
+    await reachedOriginal;
+    await page.mouse.move(bounds.x + bounds.width * 0.5, y, { steps: 2 });
     await expect(dialog.locator('.swiper-slide-active')).toContainText(
-      'Tuesday, September 15, 2026', { timeout: 6500 },
+      'Tuesday, September 15, 2026',
     );
-    await page.mouse.move(bounds.x + bounds.width * 0.5, y, { steps: 5 });
   } finally {
     await page.mouse.up({ button: 'left' });
   }

@@ -238,6 +238,15 @@ pointer acceptance remains outside headless Playwright evidence. The
 independent Firefox lane must not slow or gate canonical CI. Issue #2691
 natural nested wheel chaining remains open as a separate engine discrepancy.
 
+The merged Preview repeat exposed an intermittent held-task cross-day Firefox
+test failure while the pointer remained beyond a sheet edge for several
+seconds. Edge navigation **intentionally repeats** while holding a task, so
+the fixture should not park its cursor at the edge while polling a transient
+middle date. The native desktop test now watches for the target day before
+entering either edge, moves the held pointer back inside as soon as that
+date appears, and still checks forward/reverse navigation, the carried
+overlay, clean mouse release and no autonomous movement afterward.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
