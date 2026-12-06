@@ -531,3 +531,22 @@ Candidate target is **83 Firefox**, **179 Chromium**, with no production code,
 backend, dependencies, required CI edges or release promotion. Require task
 focused and Firefox gates, then complete stable Preview acceptance and exact
 Vercel READY + alias verification. Keep #2691 physical Firefox wheel handoff open.
+
+### Firefox Phase 11 native Calendar sticky/overflow and settings switch candidate (#1009)
+
+Rehome five existing **browser-only** Chromium contracts, without duplicating
+their assertions, to Firefox's native desktop context at 412x915:
+three Calendar sticky-header geometry outcomes (pinned 3-day headings and
+alignment across 4/7-day zoom) and both heavy-month final-task scroll
+reachability cases (7-day and 3-day sticky), plus bounded Settings switch-thumb
+geometry and off/on positioning. The original test code/assertions are moved
+without weakening, adding only Firefox selection tags. Original CDP touch
+gesture/Android-UA contracts remain in the mobile Chromium fixture.
+
+The independent Firefox candidate increases from **83 to 88** cases; canonical
+Chromium remains **179**, with no required runner dependency/workers change.
+No application/runtime, Appwrite/backend, version, or Production behavior
+changes. Accept only after exact focused + Firefox 88/88 task, then the stable
+Preview canonical Chromium 179/179, Firefox 88/88 repeat and official exact-SHA
+Vercel READY/alias evidence. Headless desktop does not replace physical Firefox
+wheel/trackpad acceptance for #2691; leave that issue open pending observation.
