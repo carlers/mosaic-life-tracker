@@ -5484,6 +5484,18 @@
       "title": "test(firefox): native chat route motion, centered clipping and reorder readiness (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/623966cb037c59986bf5c1a6b2f6e9b660c5c491"
+    },
+    {
+      "id": "preview:aed216c97860e36ca842a8a1ecf97ed04991931c",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "aed216c97860e36ca842a8a1ecf97ed04991931c",
+      "lineageId": "aed216c97860e36ca842a8a1ecf97ed04991931c",
+      "recordedAt": "2026-12-06T18:55:45.357Z",
+      "title": "test(firefox): native first-open Day View, category animation and responsive sheet coverage (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/aed216c97860e36ca842a8a1ecf97ed04991931c"
     }
   ]
 }
