@@ -103,6 +103,16 @@ jobs:
         env:
           MOSAIC_E2E_BASE_URL: https://127.0.0.1:4173
         run: tests/e2e/node_modules/.bin/playwright test tests/e2e --config=playwright.firefox.config.mjs --project=firefox --reporter=line --grep-invert @performance
+      # Diagnostic-only Chromium comparison for #2715. This task branch is
+      # intentionally not eligible for stable Preview/required CI admission.
+      - name: Compare desktop pointer gestures under Chromium (diagnostic only)
+        if: ${{ !cancelled() && startsWith(github.ref, 'refs/heads/chatgpt/1009-firefox-pointer2715-diagnostics') }}
+        env:
+          MOSAIC_E2E_BASE_URL: https://127.0.0.1:4173
+        run: |
+          tests/e2e/node_modules/.bin/playwright install chromium
+          tests/e2e/node_modules/.bin/playwright test tests/e2e/firefox-pointer-diagnostic.spec.mjs --config=playwright.config.mjs --reporter=line --workers=1
+
       - name: Upload Firefox failure traces
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
