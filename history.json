@@ -5436,6 +5436,18 @@
       "title": "test(firefox): native Memo row continuity and Diary portal coverage (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/3cf8b14b5f2d74d2ce49c6b05931e639df930c20"
+    },
+    {
+      "id": "preview:6816364d0b3dd0e014f5751218e193e2b9e508d1",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "6816364d0b3dd0e014f5751218e193e2b9e508d1",
+      "lineageId": "6816364d0b3dd0e014f5751218e193e2b9e508d1",
+      "recordedAt": "2026-12-06T17:54:43.084Z",
+      "title": "test(firefox): native nested-sheet geometry and inline overflow coverage (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/6816364d0b3dd0e014f5751218e193e2b9e508d1"
     }
   ]
 }
