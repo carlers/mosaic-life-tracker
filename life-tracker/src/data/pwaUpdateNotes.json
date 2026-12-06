@@ -1,12 +1,9 @@
 [
   {
     "version": "0.156.1",
-    "headline": "Save or discard when leaving a mobile Diary",
+    "headline": "Update the WebSocket dependency used by Mosaic",
     "changes": [
-      "On mobile, Back or Close while editing an unsaved Diary shows Discard on the left and Save on the right.",
-      "Dismiss the confirmation by tapping outside or swiping it down to continue editing without losing the draft.",
-      "Update React Router and URI parsing dependencies to releases with security advisory fixes.",
-      "Share route-loading placeholders and defer optional PWA prompt rendering while preserving startup listeners and accessible loading states."
+      "Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability."
     ]
   },
   {
