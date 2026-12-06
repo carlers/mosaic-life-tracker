@@ -203,6 +203,41 @@ is now 71 cases pending final repeat verification. No CDP touch/mobile
 assertions are moved, and no user-facing runtime changes are involved. Track
 informational runner cost while preserving canonical gate parallelism.
 
+### Firefox Phase 7 native desktop gesture fixture candidate (#2715, #2716)
+
+The last accepted Preview remains 71 Firefox cases and 179 Chromium browser
+cases. A new **test-only** candidate reselects four existing Chromium native
+desktop contracts for Firefox: repeated Calendar trackpad wheel navigation,
+Day View short compositor trackpad settles, ordinary mouse swipe release and
+mouse release followed by keyboard navigation. Canonical Chromium still runs
+the identical five original native desktop cases; no new Chromium tests or
+required CI edges are added.
+
+The diagnostic task #2719 on the same Ubuntu 24.04 runner established that
+headless Firefox reported neither a fine nor coarse pointer and selected the
+280ms fallback, whereas headless Chromium reported a fine pointer and used
+the 140ms compositor path. A Firefox-only test initialization mimics a real
+desktop fine-pointer capability *only when both pointer types are absent*;
+the application and Chromium pointer detection remain unchanged. Its first
+and repeated Day View wheel swipes passed in the diagnostic.
+
+The same diagnostic measured a 1246px Day View swiper; a 240px test mouse
+drag was shorter than its configured 45% long-swipe threshold (~561px).
+Firefox correctly released to the current day on that slower synthetic
+fling; Chromium crossed days through a faster short-swipe path. The fixture
+now uses 50% of the measured Swiper width for both mouse contracts while
+ensuring pointer travel remains inside the browser viewport. The old release
+settle and keyboard assertions remain intact; no global timeout, product
+runtime, or accessibility behavior changes.
+
+This 75-case Firefox candidate is **not accepted** until the exact task
+passes Firefox 75/75 and focused checks, and the squashed stable Preview
+passes repeated Firefox 75/75, canonical Chromium 179/179, and Vercel
+READY/alias exact-SHA checks. A separate physical Firefox trackpad and
+pointer acceptance remains outside headless Playwright evidence. The
+independent Firefox lane must not slow or gate canonical CI. Issue #2691
+natural nested wheel chaining remains open as a separate engine discrepancy.
+
 ### Focused documentation-contract ownership (#592)
 
 Markdown documentation read at runtime by the unit suite is not part of
