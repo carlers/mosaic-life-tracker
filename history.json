@@ -5424,6 +5424,18 @@
       "title": "test(firefox): native stacked-modal paint and message Back history coverage (#1009)",
       "notes": "- Rehome two existing non-CDP sheet paint/exit browser contracts into native Firefox/Chromium desktop fixture, retaining Android CDP touch-drag test in original mobile fixture. Adds two Firefox informational cases (75→77) with unchanged Chromium count (179) and original assertions. Task Firefox 77/77 passed in 2.4m, focused CI successful. No runtime, security, backend or required CI changes. Refs #1009 #2691.",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/2f340801e03a7d3e4c41142ad08ee419389bb46b"
+    },
+    {
+      "id": "preview:3cf8b14b5f2d74d2ce49c6b05931e639df930c20",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "3cf8b14b5f2d74d2ce49c6b05931e639df930c20",
+      "lineageId": "3cf8b14b5f2d74d2ce49c6b05931e639df930c20",
+      "recordedAt": "2026-12-06T17:47:38.158Z",
+      "title": "test(firefox): native Memo row continuity and Diary portal coverage (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/3cf8b14b5f2d74d2ce49c6b05931e639df930c20"
     }
   ]
 }
