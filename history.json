@@ -5472,6 +5472,18 @@
       "title": "test(firefox): native compact Calendar paging and Todo overflow contracts (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/904f048726d4e28a43a4d658b9e4aeecfc48f66a"
+    },
+    {
+      "id": "preview:623966cb037c59986bf5c1a6b2f6e9b660c5c491",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "623966cb037c59986bf5c1a6b2f6e9b660c5c491",
+      "lineageId": "623966cb037c59986bf5c1a6b2f6e9b660c5c491",
+      "recordedAt": "2026-12-06T18:46:57.713Z",
+      "title": "test(firefox): native chat route motion, centered clipping and reorder readiness (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/623966cb037c59986bf5c1a6b2f6e9b660c5c491"
     }
   ]
 }
