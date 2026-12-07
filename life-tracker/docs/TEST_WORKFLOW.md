@@ -644,20 +644,25 @@ Preview is green, then new full canonical Chromium179/179 + independent
 Firefox107/107 and official Vercel READY/alias on exact merge SHA.
 Synthetic wheel tests cannot replace #2691's physical browser observation.
 
-### Firefox Phase 17 native mouse pointer ownership and Day View readiness candidate (#1009)
+### Firefox Phase 17 native navigation pointer capture candidate (#1009)
 
-Move three existing desktop-pointer browser contracts into native Firefox at
-412x915 without changing assertions: an inactive neighboring Day View keeps
-exact category spacing when activated by mouse swipe, mouse dragging a task
-title continues to swipe its owning Day View without activating a task
-overlay, and the compact navigation trigger maintains mouse pointer capture
-when the gesture leaves its small button. Reuse exact original Playwright
-mouse-drag and stable-sheet-position helper implementations; keep Android
-touch/CDP contracts and their helpers in Chromium's mobile fixture.
+Rehome one existing browser-only Chromium contract into a native desktop
+Firefox fixture at 412x915: the small navigation trigger must retain
+pointer capture during a drag that leaves its bounds. Reuse the original
+Playwright mouse helper and assertion without changing timing or fallback.
 
-Candidate Firefox informational **110** (107+3), Chromium canonical **179**
-unchanged. No runtime, backend, Firefox prefs, required CI, global timeout
-or release mutation. Require task-focused CI and all Firefox110/110, then
-predecessor stable Preview canonical/Firefox acceptance, and only then squash
-into the stable Preview and repeat full Chromium179/179, Firefox110/110
-and Vercel READY/alias. Physical Firefox #2691 remains separate.
+The first 110-case task trial (#47720635983) passed **108/110** but identified
+two native Firefox Day View mouse-swipe cases that did not advance to the next
+day. They remain **fully asserted in the original Chromium fixture**; do not
+silently weaken, skip, or count them as Firefox coverage. The passed nav
+pointer-capture contract remains the only native mouse promotion. Preserve
+the failure evidence and track the unresolved cross-engine difference
+separately. This is not proof of a physical Firefox UX regression.
+
+Candidate Firefox informational **108** (107+1) and canonical Chromium
+**179** unchanged; no product/backend code, Firefox preferences, global
+timeout, mandatory CI, or release changes. Require exact focused+Firefox
+task acceptance, predecessor stable Preview acceptance, then squash into
+stable Preview and repeat full canonical Chromium179/179, Firefox108/108,
+and official Vercel READY/alias verification. #2691 physical wheel remains
+a separate owner-dependent check.
