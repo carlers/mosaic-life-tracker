@@ -1714,12 +1714,7 @@ test('native touch shortcuts respect inactive nav and active scroll boundaries',
   await expect(log).toHaveText('nav,calendar-top,calendar-bottom,day-tap,day-bottom');
 });
 
-test('mouse pointer capture completes nav swipe outside its small button', async ({ page }) => {
-  await page.goto(`${BASE_URL}/tests/e2e/interaction-contract.html?gestureShortcutProbe`);
-  const nav = page.getByTestId('gesture-nav-trigger');
-  await dragWithMouse(page, nav, 0, -105);
-  await expect(page.getByTestId('gesture-event-log')).toHaveText('nav');
-});
+
 
 for (const inputMode of ['creation', 'editing']) {
   for (const scenario of [
