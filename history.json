@@ -5496,6 +5496,18 @@
       "title": "test(firefox): native first-open Day View, category animation and responsive sheet coverage (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/aed216c97860e36ca842a8a1ecf97ed04991931c"
+    },
+    {
+      "id": "preview:d8bc554c9a466f01bc3d7330c606d423b1339a55",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "d8bc554c9a466f01bc3d7330c606d423b1339a55",
+      "lineageId": "d8bc554c9a466f01bc3d7330c606d423b1339a55",
+      "recordedAt": "2026-12-07T00:08:39.483Z",
+      "title": "test(firefox): native trackpad, route and carousel ownership coverage (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/d8bc554c9a466f01bc3d7330c606d423b1339a55"
     }
   ]
 }
