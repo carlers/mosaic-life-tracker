@@ -5508,6 +5508,18 @@
       "title": "test(firefox): native trackpad, route and carousel ownership coverage (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/d8bc554c9a466f01bc3d7330c606d423b1339a55"
+    },
+    {
+      "id": "preview:683c8c307509294da1e454aaa61d7902bfe04c31",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "683c8c307509294da1e454aaa61d7902bfe04c31",
+      "lineageId": "683c8c307509294da1e454aaa61d7902bfe04c31",
+      "recordedAt": "2026-12-07T00:15:20.252Z",
+      "title": "test(firefox): native Calendar wheel accumulation and appearance contrast (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/683c8c307509294da1e454aaa61d7902bfe04c31"
     }
   ]
 }
