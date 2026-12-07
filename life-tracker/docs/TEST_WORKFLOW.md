@@ -98,6 +98,12 @@ and wallpaper shell ownership. Firefox CI uses two parallel workers **only in
 its independent informational job**; required Chromium admission, job shards,
 and canonical dependencies remain unchanged. Report actual Firefox runner and
 critical-path durations from exact-SHA Actions; never infer them from test count.
+The subsequent #1009 cross-engine wave extends the *same* independent Firefox
+selection with Chat edge ownership, native full-month Calendar scrolling,
+compact period navigation, floating dock behavior, widgets viewport
+containment, and desktop category pointer lock; it does **not** add Chromium
+browser tests, required CI dependencies, or real mobile Firefox support.
+Do not claim a steady-state wall-time budget without repeated exact-SHA runs.
 The separate nested Top Categories scroll-chaining Firefox discrepancy is tracked
 in [#2691](https://github.com/carlers/mosaic-life-tracker/issues/2691), and is
 **not** claimed as passing Firefox coverage. The initial Firefox suite instead
@@ -112,6 +118,153 @@ historical WebKit Preview work under issue #1008 independently; current `dev`
 CI installs only Chromium. A required Firefox gate is a **separate reviewed
 decision** after repeatable pass evidence, runner cost and critical-path
 measurement; do not silently add it to trusted release acceptance.
+
+### Firefox Phase 2 expansion (issue #1009)
+
+The selected sample is **60 cases**, up from 48, while the canonical Chromium test count remains unchanged. Twelve existing browser contracts are selected for the independent Firefox lane: one cached-owner/offline-first startup contract using synthetic local data and intercepted Appwrite/PostHog requests (45-second test ceiling); five bottom-sheet browser-history, modal focus restoration, locked Back, inert underlay and exit-animation contracts moved into an explicit desktop browser-context fixture; and six keyboard, composer focus, nested route-history, 320 CSS-pixel overflow and non-visual WCAG A/AA contracts moved out of the interaction harness's Android-emulated fixture into an explicit desktop context. The remaining CDP touch-header drag, nested-sheet paint-depth and second data-backed exit-animation contracts stay in the original mobile-emulated fixture and continue running in Chromium. The **11 moved assertions are re-homed, not duplicated**, preserving the Chromium test count.
+
+The first 66-case Firefox trial discovered all 66 tests; **65 passed**, and the offline-first test's 1-second initial-UI assertion selected hidden duplicate calendar/status locators even though the failure screenshot showed the cached Home calendar and Checking connection controls visibly rendered. The test now filters for visible semantic matches. A subsequent 60-case run showed the 1-second initial-UI deadline was still flaky in Firefox: held-Appwrite startup marks measured Home mount at 1,329ms and owner-data-ready at 1,488ms. Firefox therefore gets a bounded 2.5-second initial-UI ceiling; Chromium retains the original 1-second assertion. The first trimmed 60-case run then exposed a test-file extraction omission: the memo exit test's shared `armExitTiming` helper remained in the mobile fixture. The helper is now included in the desktop Firefox fixture; this was test-harness wiring, not an application/browser regression. All four split-panel live-resize combinations passed that exploratory run, but added about 30 seconds of wall time; they remain Chromium-only rather than being retained in the budgeted Firefox sample. Existing split-panel Firefox coverage is unchanged. Firefox remains informational, separate from canonical acceptance, with two workers, zero-test guard, failure traces and the existing 10-minute cap. This does not claim real Android/iOS, installed-PWA, or physical trackpad coverage.
+
+### Firefox Phase 3 task candidate (issue #1009)
+
+The next **unaccepted** sample selects 64 cases (four more than the accepted 60):
+existing desktop category mouse-hold and drop-persistence behavior, and the
+left/grid plus right/screen split-panel live-resize combinations. The category
+mouse tests now use an explicit desktop browser context, while CDP-touch tests
+retain their mobile Chromium fixture. The other two split-panel combinations
+stay in Chromium. Canonical Chromium discovery remains 179 tests; browser
+assertions, runtime, required CI and Firefox worker count do not change.
+
+This candidate must pass focused verification and repeated exact-source Firefox
+runs on Ubuntu 24.04; record measured runtime before accepting extra Firefox
+coverage. If the runner exceeds the 2–3 minute informational wall-time target,
+trim or rebalance only the measured costly selection. Keep #2691 and #2700
+excluded until separately diagnosed. Task acceptance does not authorize stable
+Preview promotion to dev/main.
+
+### Firefox Phase 4 investigation candidate (#2691, #2700)
+
+The diagnostic branch deliberately selects **66 Firefox cases** while preserving
+the 179-case Chromium selection: the dense prewarmed year-grid swipe now moves
+farther than the pager's 16% displacement threshold, and the existing nested
+Top Categories scroll test covers fresh wheel transactions while preserving the
+original strict stationary-pointer Chromium handoff assertion. In task trial
+`4227a650`, Gecko's immediate and pointer-moved synthetic wheels left the
+outer scrollTop at 126; after a fresh transaction, it moved to 252. This
+supports a transaction-affinity diagnosis but **does not prove** uninterrupted
+Firefox scroll chaining or a product fix. Issue #2691 remains open.
+
+The same trial passed both #2691/#2700 browser cases but failed an unrelated
+Chat Search → Send check (65/66 overall): the 80ms search autofocus intercepted
+the composer fill, visible in the failure screenshot and DOM snapshot. The
+fixture now waits for search autofocus before sending, without relaxing the
+send-from-search assertion. Re-run before accepting this branch.
+
+The informational workflow tests whether Ubuntu 24.04's preinstalled libraries
+can launch pinned Firefox without rerunning apt on every CI job. Browser launch
+or library failures remain fatal; neither mandatory CI jobs nor the pinned
+Playwright/Firefox version changes. Retain this optimization only after
+repeated exact-source runs demonstrate support and lower wall time.
+
+### Firefox Phase 5 candidate (issue #1009)
+
+From the Phase 4 **66-case** accepted task sample, select four more existing
+Chromium browser contracts in the independent Firefox lane only: all four
+left/right × grid/screen Todo live-resize combinations (two additional cases),
+task/category row alignment during a divider drag, and compact Calendar
+wallpaper/glass/forced-colors fallback. Chromium selection remains 179; avoid
+duplicating cases, changing any app runtime or affecting mandatory CI edges.
+
+Gate admission on repeated exact-source Firefox 70/70, measured independent
+runner time below the required Chromium critical path, focused verification,
+and fresh stable Preview canonical acceptance. Do not infer physical desktop
+Firefox, installed PWA, trackpad or mobile keyboard compatibility from fixtures.
+#2691 continuous nested scrolling remains unresolved.
+
+### Firefox Phase 6 native desktop pointer expansion (#1009)
+
+Five existing desktop-only interaction contracts are moved (not copied) out of
+the Android-emulated interaction harness into `desktop-native-pointer.spec.mjs`.
+The new explicit desktop fixture uses each browser's own User-Agent, preserving
+the original 1280×840 mouse/no-touch geometry. Chromium continues running all
+five unchanged assertions in the new file (179 Chromium cases). The first
+Firefox selection (75 cases) exposed three genuine, unverified cross-engine
+differences: Day View's compositor trackpad-settle duration assertion failed,
+and two ordinary mouse-swipes failed to advance to the next day. Both were
+recorded in the exact task run #46695370485 (72 passed, 3 failed).
+Rather than weaken the contracts or claim a Gecko product bug, those three
+remain Chromium-only pending separate compatibility investigation (#2715).
+The subsequent 72-case Firefox run #46696482723 had 71 passes but exposed an
+intermittent repeat-Calendar-trackpad failure at the immediate second month
+wheel; that test passed in the prior 75-case run. Track the discrepancy in
+#2716 and keep its original Chromium assertions intact. Only the held mouse
+cross-day task drag passed both Firefox trials, so the independent selection
+is now 71 cases pending final repeat verification. No CDP touch/mobile
+assertions are moved, and no user-facing runtime changes are involved. Track
+informational runner cost while preserving canonical gate parallelism.
+
+### Firefox Phase 7 native desktop gesture fixture candidate (#2715, #2716)
+
+The last accepted Preview remains 71 Firefox cases and 179 Chromium browser
+cases. A new **test-only** candidate reselects four existing Chromium native
+desktop contracts for Firefox: repeated Calendar trackpad wheel navigation,
+Day View short compositor trackpad settles, ordinary mouse swipe release and
+mouse release followed by keyboard navigation. Canonical Chromium still runs
+the identical five original native desktop cases; no new Chromium tests or
+required CI edges are added.
+
+The diagnostic task #2719 on the same Ubuntu 24.04 runner established that
+headless Firefox reported neither a fine nor coarse pointer and selected the
+280ms fallback, whereas headless Chromium reported a fine pointer and used
+the 140ms compositor path. A Firefox-only test initialization mimics a real
+desktop fine-pointer capability *only when both pointer types are absent*;
+the application and Chromium pointer detection remain unchanged. Its first
+and repeated Day View wheel swipes passed in the diagnostic.
+
+The same diagnostic measured a 1246px Day View swiper; a 240px test mouse
+drag was shorter than its configured 45% long-swipe threshold (~561px).
+Firefox correctly released to the current day on that slower synthetic
+fling; Chromium crossed days through a faster short-swipe path. The fixture
+now uses 50% of the measured Swiper width for both mouse contracts while
+ensuring pointer travel remains inside the browser viewport. The old release
+settle and keyboard assertions remain intact; no global timeout, product
+runtime, or accessibility behavior changes.
+
+This 75-case Firefox candidate is **not accepted** until the exact task
+passes Firefox 75/75 and focused checks, and the squashed stable Preview
+passes repeated Firefox 75/75, canonical Chromium 179/179, and Vercel
+READY/alias exact-SHA checks. A separate physical Firefox trackpad and
+pointer acceptance remains outside headless Playwright evidence. The
+independent Firefox lane must not slow or gate canonical CI. Issue #2691
+natural nested wheel chaining remains open as a separate engine discrepancy.
+
+The merged Preview repeat exposed an intermittent held-task cross-day Firefox
+test failure while the pointer remained beyond a sheet edge for several
+seconds. Edge navigation **intentionally repeats** while holding a task, so
+the fixture should not park its cursor at the edge while polling a transient
+middle date. The native desktop test now watches for the target day before
+entering either edge, moves the held pointer back inside as soon as that
+date appears, and still checks forward/reverse navigation, the carried
+overlay, clean mouse release and no autonomous movement afterward.
+
+### Firefox Phase 8 nested modal history coverage (#1009)
+
+Two existing browser contracts are rehomed rather than duplicated from the
+Android-user-agent `bottom-sheet-history.spec.mjs` fixture into the existing
+native-desktop `bottom-sheet-history-firefox.spec.mjs` fixture: stacked
+Back/foreground paint order and a data-backed message sheet's animated exit.
+These contracts use browser history, computed paint stacking, and exit
+lifecycle only; neither requires Android CDP touch injection. The remaining
+header touch-drag contract stays exclusively in the Android Chromium fixture.
+
+This candidate raises the independent Firefox informational selection from
+75 to **77**, with the canonical Chromium selection still **179**. The two
+assertions remain unchanged apart from their Firefox selection tags. No app
+runtime, Android gesture semantics, global timeout, required CI dependency,
+backend or production release configuration changes. Native-browser suite
+acceptance requires task Firefox 77/77 and focused CI before Preview squash,
+then canonical Chromium 179/179, Firefox 77/77, exact Vercel READY/alias and
+device follow-up; the separate #2691 Gecko wheel investigation remains open.
 
 ### Focused documentation-contract ownership (#592)
 
@@ -341,3 +494,175 @@ When optimizing the suite, compare wall time and runner critical path rather tha
 a lower raw test count. Fewer tests are useful only when confidence is preserved or improved.
 
 Historical timings and assertion maps remain available in Git history.
+
+### Firefox Phase 9 native Memo row preservation and Diary portal candidate (#1009)
+
+Rehome two **existing** Chromium browser assertions (without duplication) to a
+412x915 native desktop Firefox context in `diary-sheet-exit-firefox.spec.mjs`:
+Memo opens over Day View without remounting actual category/task rows, and Diary
+preserves its portal through nested Reply/Escape and animated exit. The original
+assertions are unchanged apart from Firefox selection tags.
+
+The first task trial had 78/79 Firefox pass but exposed that the unrelated
+mobile-specific dirty Diary Back confirmation requires mobile emulation:
+Firefox's native **desktop** context did not show the Save changes prompt.
+It remains unchanged in the mobile Chromium fixture; do not drop its
+assertions or claim native desktop Firefox coverage for that mobile behavior.
+
+This corrected candidate selects **79 Firefox** vs accepted 77 with **179
+Chromium** unchanged. No product/runtime, mobile emulator, required CI or
+backend changes. Require exact task focused and Firefox green, then canonical
+Chromium and Firefox repeat on stable Preview with exact Vercel readiness.
+Keep #2691 physical Gecko scroll-handoff verification open.
+
+### Firefox Phase 10 native nested-sheet motion and inline overflow candidate (#1009)
+
+Rehome four existing browser-geometry and wheel-scroll cases (without duplicate
+Chromium tests) into the native desktop 412x915 Firefox fixture: nested action
+exit restores parent geometry without late scale animation, opening a Memo
+keeps Day View task/category row bounding boxes stationary across 36 frames,
+and inline Todo and Diary scrolling still reaches the final task after a
+substantial diary entry arrives after Swiper's first size measurement.
+Assertions remain unchanged apart from Firefox tags. All tests depend on browser
+rendering or scroll ownership; the separate mobile-keyboard viewport and dirty
+Diary Back tests stay in their original Chromium mobile fixture.
+
+Candidate target is **83 Firefox**, **179 Chromium**, with no production code,
+backend, dependencies, required CI edges or release promotion. Require task
+focused and Firefox gates, then complete stable Preview acceptance and exact
+Vercel READY + alias verification. Keep #2691 physical Firefox wheel handoff open.
+
+### Firefox Phase 11 native Calendar sticky/overflow and settings switch candidate (#1009)
+
+Rehome five existing **browser-only** Chromium contracts, without duplicating
+their assertions, to Firefox's native desktop context at 412x915:
+three Calendar sticky-header geometry outcomes (pinned 3-day headings and
+alignment across 4/7-day zoom) and both heavy-month final-task scroll
+reachability cases (7-day and 3-day sticky), plus bounded Settings switch-thumb
+geometry and off/on positioning. The original test code/assertions are moved
+without weakening, adding only Firefox selection tags. Original CDP touch
+gesture/Android-UA contracts remain in the mobile Chromium fixture.
+
+The independent Firefox candidate increases from **83 to 88** cases; canonical
+Chromium remains **179**, with no required runner dependency/workers change.
+No application/runtime, Appwrite/backend, version, or Production behavior
+changes. Accept only after exact focused + Firefox 88/88 task, then the stable
+Preview canonical Chromium 179/179, Firefox 88/88 repeat and official exact-SHA
+Vercel READY/alias evidence. Headless desktop does not replace physical Firefox
+wheel/trackpad acceptance for #2691; leave that issue open pending observation.
+
+### Firefox Phase 12 compact Todo/Diary paging and calendar overflow candidate (#1009)
+
+Rehome four existing Chromium browser-only contracts to native desktop Firefox
+at compact viewport 412x915: **two** compact Todo/Diary calendar distant Today
+jump and 68 rapid month-arrow cases (real grid must never go blank), **one**
+Todo selected-day content ownership case (no nested vertical scrollport), and
+**one** six-week Todo calendar clipping/reachability case. Keep original
+assertions, fixtures and rationale; only add Firefox selection tags. Existing
+CDP touch swipe, Android Back and keyboard tests remain Chromium mobile.
+
+Candidate informational Firefox selection is **92** (88+4), with Chromium
+unchanged at **179**. No runtime/backend, version, required CI, Firefox
+workers or browser preferences changed. Task focused and Firefox must pass
+before squash into the already accepted stable Firefox Preview, followed by
+full canonical/Firefox and exact Vercel READY/alias readback. Issue #2691
+physical Firefox continuous nested-wheel confirmation is independent.
+
+### Firefox Phase 13 native route-paint and legacy reorder readiness candidate (#1009)
+
+Rehome four existing Chromium browser-only cases into Firefox's native
+desktop context: chat entrance/exit must preserve outgoing route viewport
+geometry (1); centered comfortable and wide routes must not paint into
+side gutters while preserving the main vertical scroll owner and overlay
+visibility (2); and untouched RxDocument-backed task rows remain visible,
+readable and non-dragging before the first reorder gesture (1). Preserve all
+original assertions, fixture roles, screenshot comparison and test comments.
+Android CDP/touch interactions remain in the original Chromium fixture.
+
+Candidate independent informational selection **96 Firefox** vs canonical
+**179 Chromium** unchanged; no app/backend, CI dependencies, worker count or
+browser preference changes. Full task focused and Firefox proof required before
+stable Preview squash, followed by canonical Chromium/Firefox and Vercel
+READY/alias exact-tree confirmation. Physical #2691 nested-wheel handoff is
+not established by these desktop headless contracts.
+
+### Firefox Phase 14 native sheet mount, category editor and responsive layout candidate (#1009)
+
+Rehome four existing Chromium browser-only cases to native desktop Firefox
+at a 412x915 viewport: Calendar first Day View open commits a visible shell
+before slides load; Day View task rows remain interactive after a clean close
+and reopen; responsive full sheet retains phone backdrop/close ownership and
+fills the 1024px tablet viewport; and category edit menus expand/switch without
+overlapping adjacent rows during 28 animation frames. The existing real
+browser geometry, focus and scroll assertions and the original stability
+helper are preserved; CDP/touch tests remain Chromium mobile.
+
+Candidate informational Firefox increases **96→100**, while canonical Chromium
+remains **179**. No application/backend, browser preferences, CI dependencies,
+workers, version or release code changes. Require focused+Firefox100/100
+task success, previously accepted stable Preview canonical/Firefox, then a
+squashed stable Preview merge with full exact-tree canonical Chromium179/179,
+Firefox100/100 and Vercel READY/alias evidence. Physical Firefox wheel
+handoff #2691 remains a separate manual acceptance requirement.
+
+### Firefox Phase 15 native trackpad/route ownership candidate (#1009)
+
+Rehome four existing browser-only Chromium contracts, without duplicated
+assertions, into a Firefox-native desktop Playwright fixture at 412x915:
+Alerts' vertical activity scrollport must permit horizontal navigation,
+the primary route compositor honors horizontal/vertical wheel and friend
+detail edge rules, the Home friend carousel follows horizontal trackpad
+movement while nested Calendar retains wheel ownership, and Calendar/Todo
+horizontal wheel navigation does not advance the friend carousel. Original
+assertions and momentum cooldown remain intact; add only Firefox selectors.
+No global browser timeout, Firefox preferences, input-device simulation,
+application/backend code, or mandatory CI dependency changes.
+
+Candidate informational Firefox **104** (100+4), canonical Chromium **179**
+unchanged. Require focused and independent exact-task Firefox104/104 pass,
+then stable Preview canonical Chromium179/179 + Firefox104/104 repeat and
+official READY/alias verification before acceptance. Synthetic wheel events
+do **not** resolve #2691's physical Firefox Top Categories boundary handoff;
+leave that separate issue open for explicit owner observations.
+
+### Firefox Phase 16 native Calendar wheel accumulation and appearance contrast candidate (#1009)
+
+Rehome three existing browser-only Chromium contracts into the same 412x915
+native desktop Firefox fixture without duplicating assertions: partial
+horizontal Calendar trackpad deltas accumulate before a single month snap,
+incomplete Calendar task previews retain category hue across supported
+themes, and Light appearance keeps task selection, selection toolbar and
+Search readable at the existing rendered-CSS contrast threshold. Preserve
+all original assertions, sample timing, and browser-rendered color checks;
+Android touch/CDP contracts remain unchanged in Chromium.
+
+Candidate Firefox informational **107** (104+3) and mandatory Chromium
+**179** unchanged. No product/backend changes, browser preferences,
+mandatory CI dependencies, screenshot thresholds, or global timeouts.
+Require exact focused + Firefox task gates; accept only after predecessor
+Preview is green, then new full canonical Chromium179/179 + independent
+Firefox107/107 and official Vercel READY/alias on exact merge SHA.
+Synthetic wheel tests cannot replace #2691's physical browser observation.
+
+### Firefox Phase 17 native navigation pointer capture candidate (#1009)
+
+Rehome one existing browser-only Chromium contract into a native desktop
+Firefox fixture at 412x915: the small navigation trigger must retain
+pointer capture during a drag that leaves its bounds. Reuse the original
+Playwright mouse helper and assertion without changing timing or fallback.
+
+The first 110-case task trial (#47720635983) passed **108/110** but identified
+two native Firefox Day View mouse-swipe cases that did not advance to the next
+day. They remain **fully asserted in the original Chromium fixture**; do not
+silently weaken, skip, or count them as Firefox coverage. The passed nav
+pointer-capture contract remains the only native mouse promotion. Preserve
+the failure evidence and track the unresolved cross-engine difference
+separately. This is not proof of a physical Firefox UX regression.
+
+Candidate Firefox informational **108** (107+1) and canonical Chromium
+**179** unchanged; no product/backend code, Firefox preferences, global
+timeout, mandatory CI, or release changes. Require exact focused+Firefox
+task acceptance, predecessor stable Preview acceptance, then squash into
+stable Preview and repeat full canonical Chromium179/179, Firefox108/108,
+and official Vercel READY/alias verification. #2691 physical wheel remains
+a separate owner-dependent check.

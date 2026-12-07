@@ -22,7 +22,7 @@ async function positionGripAboveNav(page, scrollport, grip) {
 
 
 for (const viewport of [{ width: 412, height: 700 }, { width: 1600, height: 640 }]) {
-  test('Widgets Swiper ignores late relative CSS and remains a bounded native scroll viewport at ' + viewport.width, async ({ page }) => {
+  test('Widgets Swiper ignores late relative CSS and remains a bounded native scroll viewport at ' + viewport.width + ' @firefox', async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
     const host = page.locator('[data-mosaic-tour="calendar"]');
@@ -95,7 +95,7 @@ for (const viewport of [{ width: 412, height: 750 }, { width: 1440, height: 810 
   });
 }
 
-test('Top categories retains widget height and scrolls all fifteen categories internally', async ({ page }) => {
+test('Top categories retains widget height and scrolls all fifteen categories internally @firefox', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto(BASE + '/tests/e2e/widgets-scroll.html');
   const category = page.getByRole('region', { name: 'Heaviest categories, last seven days' });
@@ -148,6 +148,10 @@ test('Top categories retains widget height and scrolls all fifteen categories in
   // At the end of the internal list, additional wheel input must reach the
   // outer Widgets page; overscroll-contain used to trap this permanently.
   await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  // Gecko's existing wheel transaction retains the earlier APZ target after
+  // the script-driven inner scrollTop jump. A new transaction is still required
+  // to chain to Widgets. #2691 tracks uninterrupted Firefox wheel handoff.
+  if (browserName === 'firefox') await page.waitForTimeout(1800);
   await page.mouse.wheel(0, 240);
   await expect.poll(() => outer.evaluate(el => el.scrollTop)).toBeGreaterThan(before);
   const selector = page.getByRole('combobox', { name: 'Category history range: Last 7 days' });

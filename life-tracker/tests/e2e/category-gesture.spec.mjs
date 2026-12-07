@@ -16,20 +16,24 @@ async function center(locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test('mouse: stationary hold opens Edit, then movement lifts category', async ({ page }) => {
-  await page.goto(URL);
-  const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
-  await expect(label).toBeVisible();
-  const point = await center(label);
-  await page.mouse.move(point.x, point.y);
-  await page.mouse.down();
-  await page.waitForTimeout(650);
-  await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
-  await page.mouse.move(point.x, point.y + 105, { steps: 12 });
-  await expect(page.getByTestId('category-drag-active')).toHaveText('yes');
-  await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
-  await page.mouse.up();
-  await expect(page.getByTestId('category-drag-active')).toHaveText('no');
+test.describe('desktop mouse hold category drag', () => {
+  test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
+
+  test('mouse: stationary hold opens Edit, then movement lifts category @firefox', async ({ page }) => {
+    await page.goto(URL);
+    const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
+    await expect(label).toBeVisible();
+    const point = await center(label);
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    await page.waitForTimeout(650);
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
+    await page.mouse.move(point.x, point.y + 105, { steps: 12 });
+    await expect(page.getByTestId('category-drag-active')).toHaveText('yes');
+    await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+    await page.mouse.up();
+    await expect(page.getByTestId('category-drag-active')).toHaveText('no');
+  });
 });
 
 test('touch: stationary hold opens Edit, then movement starts pointer-locked drag', async ({ page }) => {
@@ -115,7 +119,7 @@ test('touch: held category label never selects text or opens the native callout'
 test.describe('desktop category pointer lock and visual lift', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('dragged pill stays beneath Windows-style mouse pointer through variable-height swaps', async ({ page }) => {
+  test('dragged pill stays beneath Windows-style mouse pointer through variable-height swaps @firefox', async ({ page }) => {
     await page.goto(URL);
     const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
     const button = page.getByRole('button', { name: 'Add a task to Work' });
@@ -186,22 +190,26 @@ test.describe('desktop category pointer lock and visual lift', () => {
   });
 });
 
-test('desktop drop saves the projected order only on release', async ({ page }) => {
-  await page.goto(URL);
-  const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
-  const start = await center(label);
-  const target = await center(page.locator('[data-category-drag-handle]').filter({ hasText: 'Home' }));
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x, target.y + 40, { steps: 12 });
-  await expect.poll(() => page.locator('[data-category-reorder-id="home"]')
-    .evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
-  await expect(page.getByTestId('category-order')).toHaveText('work,home,personal');
-  await page.mouse.up();
-  await expect(page.getByTestId('category-order')).toHaveText('home,work,personal');
-  await expect.poll(() => page.locator('[data-category-reorder-id]').evaluateAll(
-    rows => rows.map(row => row.getAttribute('data-category-reorder-id')).join(',')))
-    .toBe('home,work,personal');
+test.describe('desktop category drop persistence', () => {
+  test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
+
+  test('desktop drop saves the projected order only on release @firefox', async ({ page }) => {
+    await page.goto(URL);
+    const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
+    const start = await center(label);
+    const target = await center(page.locator('[data-category-drag-handle]').filter({ hasText: 'Home' }));
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x, target.y + 40, { steps: 12 });
+    await expect.poll(() => page.locator('[data-category-reorder-id="home"]')
+      .evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
+    await expect(page.getByTestId('category-order')).toHaveText('work,home,personal');
+    await page.mouse.up();
+    await expect(page.getByTestId('category-order')).toHaveText('home,work,personal');
+    await expect.poll(() => page.locator('[data-category-reorder-id]').evaluateAll(
+      rows => rows.map(row => row.getAttribute('data-category-reorder-id')).join(',')))
+      .toBe('home,work,personal');
+  });
 });
 
 test.describe('category actions above sibling category sections', () => {
@@ -244,7 +252,7 @@ test.describe('category actions above sibling category sections', () => {
 test.describe('full-width category pill hit area', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('mouse hold from the stretched blank label opens Edit and then drags; plus remains click-only', async ({ page }) => {
+  test('mouse hold from the stretched blank label opens Edit and then drags; plus remains click-only @firefox', async ({ page }) => {
     await page.goto(URL);
     await page.getByTestId('toggle-full-width-category-pills').click();
 
@@ -308,7 +316,7 @@ test.describe('full-width category pill hit area', () => {
 test.describe('centered full-width category text', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('centers text across the whole pill and preserves long-press pointer-locked dragging', async ({ page }) => {
+  test('centers text across the whole pill and preserves long-press pointer-locked dragging @firefox', async ({ page }) => {
     await page.goto(URL);
     await page.getByTestId('toggle-full-width-category-pills').click();
     await page.getByTestId('toggle-full-width-category-text-alignment').click();
