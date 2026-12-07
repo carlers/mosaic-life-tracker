@@ -5520,6 +5520,18 @@
       "title": "test(firefox): native Calendar wheel accumulation and appearance contrast (#1009)",
       "notes": "",
       "url": "https://github.com/carlers/mosaic-life-tracker/commit/683c8c307509294da1e454aaa61d7902bfe04c31"
+    },
+    {
+      "id": "preview:db48b66ed590c0c61550d45dcc03a2d922c0242b",
+      "tag": "v0.156.1",
+      "stage": "preview",
+      "branch": "refactor/1009-firefox-wave2-20261130",
+      "sha": "db48b66ed590c0c61550d45dcc03a2d922c0242b",
+      "lineageId": "db48b66ed590c0c61550d45dcc03a2d922c0242b",
+      "recordedAt": "2026-12-07T00:25:32.726Z",
+      "title": "test(firefox): native navigation pointer-capture coverage (#1009)",
+      "notes": "",
+      "url": "https://github.com/carlers/mosaic-life-tracker/commit/db48b66ed590c0c61550d45dcc03a2d922c0242b"
     }
   ]
 }
