@@ -624,3 +624,22 @@ then stable Preview canonical Chromium179/179 + Firefox104/104 repeat and
 official READY/alias verification before acceptance. Synthetic wheel events
 do **not** resolve #2691's physical Firefox Top Categories boundary handoff;
 leave that separate issue open for explicit owner observations.
+
+### Firefox Phase 16 native Calendar wheel accumulation and appearance contrast candidate (#1009)
+
+Rehome three existing browser-only Chromium contracts into the same 412x915
+native desktop Firefox fixture without duplicating assertions: partial
+horizontal Calendar trackpad deltas accumulate before a single month snap,
+incomplete Calendar task previews retain category hue across supported
+themes, and Light appearance keeps task selection, selection toolbar and
+Search readable at the existing rendered-CSS contrast threshold. Preserve
+all original assertions, sample timing, and browser-rendered color checks;
+Android touch/CDP contracts remain unchanged in Chromium.
+
+Candidate Firefox informational **107** (104+3) and mandatory Chromium
+**179** unchanged. No product/backend changes, browser preferences,
+mandatory CI dependencies, screenshot thresholds, or global timeouts.
+Require exact focused + Firefox task gates; accept only after predecessor
+Preview is green, then new full canonical Chromium179/179 + independent
+Firefox107/107 and official Vercel READY/alias on exact merge SHA.
+Synthetic wheel tests cannot replace #2691's physical browser observation.
