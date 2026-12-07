@@ -643,3 +643,21 @@ Require exact focused + Firefox task gates; accept only after predecessor
 Preview is green, then new full canonical Chromium179/179 + independent
 Firefox107/107 and official Vercel READY/alias on exact merge SHA.
 Synthetic wheel tests cannot replace #2691's physical browser observation.
+
+### Firefox Phase 17 native mouse pointer ownership and Day View readiness candidate (#1009)
+
+Move three existing desktop-pointer browser contracts into native Firefox at
+412x915 without changing assertions: an inactive neighboring Day View keeps
+exact category spacing when activated by mouse swipe, mouse dragging a task
+title continues to swipe its owning Day View without activating a task
+overlay, and the compact navigation trigger maintains mouse pointer capture
+when the gesture leaves its small button. Reuse exact original Playwright
+mouse-drag and stable-sheet-position helper implementations; keep Android
+touch/CDP contracts and their helpers in Chromium's mobile fixture.
+
+Candidate Firefox informational **110** (107+3), Chromium canonical **179**
+unchanged. No runtime, backend, Firefox prefs, required CI, global timeout
+or release mutation. Require task-focused CI and all Firefox110/110, then
+predecessor stable Preview canonical/Firefox acceptance, and only then squash
+into the stable Preview and repeat full Chromium179/179, Firefox110/110
+and Vercel READY/alias. Physical Firefox #2691 remains separate.
