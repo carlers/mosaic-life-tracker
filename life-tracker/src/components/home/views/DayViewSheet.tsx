@@ -2089,6 +2089,7 @@ const DayViewSheetInner: React.FC<DayViewSheetProps & {
                       tasks={dayTasks}
                       categories={categories}
                       currentUserId={currentUserId}
+                      openGymFocused={isOpen && i === activeIndex}
                       editingTaskId={editingTaskId}
                       editValue={editValue}
                       onToggleTask={handleToggleTask}

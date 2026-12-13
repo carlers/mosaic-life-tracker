@@ -100,6 +100,7 @@ For natural-language entry points use [repository map](REPO_MAP.md); for policy 
 | LinkTaskToBucketSheet | [src/components/home/views/LinkTaskToBucketSheet.tsx](../src/components/home/views/LinkTaskToBucketSheet.tsx) |
 | MemoSheet | [src/components/home/views/MemoSheet.tsx](../src/components/home/views/MemoSheet.tsx) |
 | MonthView | [src/components/home/views/MonthView.tsx](../src/components/home/views/MonthView.tsx) |
+| OpenGymDayActivity | [src/components/home/views/OpenGymDayActivity.tsx](../src/components/home/views/OpenGymDayActivity.tsx) |
 | OwnerDiaryEditorAdapter | [src/components/home/views/OwnerDiaryEditorAdapter.tsx](../src/components/home/views/OwnerDiaryEditorAdapter.tsx) |
 | ReviewOwnerWorkspace | [src/components/home/views/ReviewOwnerWorkspace.tsx](../src/components/home/views/ReviewOwnerWorkspace.tsx) |
 | ShareTaskSheet | [src/components/home/views/ShareTaskSheet.tsx](../src/components/home/views/ShareTaskSheet.tsx) |
@@ -220,6 +221,7 @@ For natural-language entry points use [repository map](REPO_MAP.md); for policy 
 | ExportDataSheet | [src/components/modals/ExportDataSheet.tsx](../src/components/modals/ExportDataSheet.tsx) |
 | MfaChallenge | [src/components/modals/MfaChallenge.tsx](../src/components/modals/MfaChallenge.tsx) |
 | MfaQrCode | [src/components/modals/MfaQrCode.tsx](../src/components/modals/MfaQrCode.tsx) |
+| OpenGymSettingsSheet | [src/components/modals/OpenGymSettingsSheet.tsx](../src/components/modals/OpenGymSettingsSheet.tsx) |
 | SendFeedbackSheet | [src/components/modals/SendFeedbackSheet.tsx](../src/components/modals/SendFeedbackSheet.tsx) |
 | SetUsernameSheet | [src/components/modals/SetUsernameSheet.tsx](../src/components/modals/SetUsernameSheet.tsx) |
 | SignupEmailVerificationPrompt | [src/components/modals/SignupEmailVerificationPrompt.tsx](../src/components/modals/SignupEmailVerificationPrompt.tsx) |
