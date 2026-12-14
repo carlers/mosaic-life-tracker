@@ -131,22 +131,34 @@ describe("Scratch-only native passkey login candidate", () => {
       Object.assign(new Error("MFA challenge required"), { type: "user_more_factors_required" }),
     );
     await expect(signInWithNativeScratchPasskey(args)).rejects.toMatchObject({ type: "user_more_factors_required" });
-    expect(account.deleteSession).toHaveBeenCalledWith("current");
+    expect(account.deleteSession).toHaveBeenCalledWith("s_abc");
   });
 
   it("rejects cross-account Appwrite session vs authoritative account.get", async () => {
     const { args, account } = rig();
     vi.mocked(account.get).mockResolvedValue({ $id: "attacker_owner" });
     await expect(signInWithNativeScratchPasskey(args)).rejects.toBeInstanceOf(PasskeySignInUnavailable);
-    expect(account.deleteSession).toHaveBeenCalledWith("current");
+    expect(account.deleteSession).toHaveBeenCalledWith("s_abc");
   });
 
-  it("handles an ambiguous createSession ACK with cleanup and never treats it as login", async () => {
+  it("never deletes a different current session after an ambiguous createSession ACK", async () => {
     const { args, account } = rig();
     vi.mocked(account.createSession).mockRejectedValue(new Error("Connection lost after commit"));
     await expect(signInWithNativeScratchPasskey(args)).rejects.toThrow("Connection lost");
-    expect(account.deleteSession).toHaveBeenCalledWith("current");
+    // No returned ID means no safe automatic revocation. The caller must
+    // quarantine identity and reconcile the uncertain provider session.
+    expect(account.deleteSession).not.toHaveBeenCalled();
     expect(account.get).not.toHaveBeenCalled();
+  });
+
+  it("releases only a known provisional ID when account identity changes", async () => {
+    const { args, account } = rig();
+    vi.mocked(account.get).mockResolvedValue({ $id: "new_login_owner" });
+    await expect(signInWithNativeScratchPasskey(args))
+      .rejects.toBeInstanceOf(PasskeySignInUnavailable);
+    expect(account.deleteSession).toHaveBeenCalledTimes(1);
+    expect(account.deleteSession).toHaveBeenCalledWith("s_abc");
+    expect(account.deleteSession).not.toHaveBeenCalledWith("current");
   });
 
   it("rejects user ID ambiguity after a returned session and revokes provisional session", async () => {
@@ -154,6 +166,7 @@ describe("Scratch-only native passkey login candidate", () => {
     vi.mocked(account.get).mockResolvedValue({ $id: "" });
     await expect(signInWithNativeScratchPasskey(args)).rejects.toBeInstanceOf(PasskeySignInUnavailable);
     expect(account.deleteSession).toHaveBeenCalledTimes(1);
+    expect(account.deleteSession).toHaveBeenCalledWith("s_abc");
   });
 
   it("aborts a stale auth generation before any server session", async () => {
@@ -179,5 +192,6 @@ describe("Scratch-only native passkey login candidate", () => {
     await expect(signInWithNativeScratchPasskey(args)).rejects.toThrow("Superseded");
     expect(account.createSession).toHaveBeenCalledTimes(1);
     expect(account.deleteSession).toHaveBeenCalledTimes(1);
+    expect(account.deleteSession).toHaveBeenCalledWith("s_abc");
   });
 });

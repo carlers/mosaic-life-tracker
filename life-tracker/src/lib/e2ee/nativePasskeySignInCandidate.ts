@@ -17,7 +17,8 @@ export interface NativePasskeyAccountPort {
   updatePasskeyToken(input: { challengeId: string; credential: object }): Promise<PasskeyToken>;
   createSession(input: { tokenId: string; secret: string }): Promise<{ $id: string; userId: string }>;
   get(): Promise<{ $id: string }>;
-  deleteSession(id: "current"): Promise<unknown>;
+  /** Revoke only the exact returned provisional session, never a later account. */
+  deleteSession(id: string): Promise<unknown>;
 }
 export interface NativePasskeyBrowserPort {
   getCredential(options: object): Promise<object | null>;
@@ -103,15 +104,18 @@ export async function signInWithNativeScratchPasskey(
   if (!isNonEmptyId(token?.$id) || typeof token.secret !== "string"
     || token.secret.length === 0 || token.secret.length > 4096) refuse();
 
-  let provisionalSession = false;
+  let provisionalSessionId: string | null = null;
   let accepted = false;
   try {
     await args.assertCurrentAttempt();
-    // If the server creates a session but the ACK is lost, cleanup must
-    // still be attempted. The caller keeps its identity/cache fence closed.
-    provisionalSession = true;
+    // A lost createSession ACK has no trustworthy session ID. Never delete
+    // "current" in that case: it could belong to another concurrent login.
+    // The integrating AuthProvider must keep cached identity quarantined
+    // after any indeterminate session outcome, until explicit reconciliation.
     const session = await args.account.createSession({ tokenId: token.$id, secret: token.secret });
-    if (!isNonEmptyId(session?.$id) || !isNonEmptyId(session.userId)) refuse();
+    if (!isNonEmptyId(session?.$id)) refuse();
+    provisionalSessionId = session.$id;
+    if (!isNonEmptyId(session.userId)) refuse();
     await args.assertCurrentAttempt();
     // Authoritative provider check: a pending-MFA account.get() rejects.
     const user = await args.account.get();
@@ -124,8 +128,10 @@ export async function signInWithNativeScratchPasskey(
       e2eeKeyStatus: "locked-until-independent-proof",
     };
   } finally {
-    if (provisionalSession && !accepted) {
-      try { await args.account.deleteSession("current"); }
+    if (provisionalSessionId !== null && !accepted) {
+      // A superseded login may have replaced the current cookie while we
+      // awaited account.get(). Exact-ID cleanup cannot revoke that session.
+      try { await args.account.deleteSession(provisionalSessionId); }
       catch { /* Never treat cleanup failure as success. */ }
     }
   }
