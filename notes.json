@@ -690,6 +690,96 @@
       "id": "preview:db63602d906aacf5af0b215cad4ecc8f6eecf088",
       "notes": "- PATCH 0.115.6. No Appwrite, schemas, Functions, dev/main or Production modifications. Refs #2132 #2125.",
       "source": "https://github.com/carlers/mosaic-life-tracker/commit/db63602d906aacf5af0b215cad4ecc8f6eecf088"
+    },
+    {
+      "id": "preview:5f0a68f7595c457abd7ecc50f62b7d81b6ca4502",
+      "notes": "- Import independently recorded workouts from a local CSV, with source-use safeguards and duplicate review.\n- View workout history, distance, duration and pace, and edit a workout in a swipe-to-dismiss bottom sheet.\n- Show standalone completed workouts as category-colored blocks on your calendar; linked workouts appear only once.\n- Show category colors consistently in Mosaic selectors while keeping settings-only display labels outside startup loading.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/5f0a68f7595c457abd7ecc50f62b7d81b6ca4502"
+    },
+    {
+      "id": "preview:105ba16947b77787910d6c960f9377025b5981d9",
+      "notes": "- Browse CSV workouts in date-grouped cards with category colors and readable duration.\n- Tap a workout to see larger metrics and edit its title or individual category before saving the import.\n- Review duplicate and invalid rows without storing them; navigate through larger files without loading every card at once.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/105ba16947b77787910d6c960f9377025b5981d9"
+    },
+    {
+      "id": "dev:21ea7ae1a892bbb751a33cf885854eb581685eab",
+      "notes": "- Browse CSV workouts in date-grouped cards with category colors and readable duration.\n- Tap a workout to see larger metrics and edit its title or individual category before saving the import.\n- Review duplicate and invalid rows without storing them; navigate through larger files without loading every card at once.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/21ea7ae1a892bbb751a33cf885854eb581685eab"
+    },
+    {
+      "id": "preview:bccddbba49377b662dec8b36b21669665c2134ca",
+      "notes": "- Drag tasks, individual Diary entries and Diary groups across consecutive days by holding at the edge of Day View.\n- Place items between tasks, categories, and Diary group positions without losing the dragged visual.\n- Keep a moved item visible through its landing animation, and preserve existing data when canceling a drag.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/bccddbba49377b662dec8b36b21669665c2134ca"
+    },
+    {
+      "id": "preview:500cf92c8f206c53319ee1441a00b2d3a02819be",
+      "notes": "- Remove the lingering calendar day-cell focus ring after opening Day View by touch and closing it on mobile, while preserving desktop and keyboard focus.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/500cf92c8f206c53319ee1441a00b2d3a02819be"
+    },
+    {
+      "id": "preview:3998e8d980b424e6144cda74db14bca0d0b59b72",
+      "notes": "- On mobile, Back or Close while editing an unsaved Diary shows Discard on the left and Save on the right.\n- Dismiss the confirmation by tapping outside or swiping it down to continue editing without losing the draft.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/3998e8d980b424e6144cda74db14bca0d0b59b72"
+    },
+    {
+      "id": "preview:84855499219de9d58fac7d2a951f8136c94dd58f",
+      "notes": "- On mobile, Back or Close while editing an unsaved Diary shows Discard on the left and Save on the right.\n- Dismiss the confirmation by tapping outside or swiping it down to continue editing without losing the draft.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/84855499219de9d58fac7d2a951f8136c94dd58f"
+    },
+    {
+      "id": "preview:e0852ed879da344308617880ad6b98fbaf925c27",
+      "notes": "- On mobile, Back or Close while editing an unsaved Diary shows Discard on the left and Save on the right.\n- Dismiss the confirmation by tapping outside or swiping it down to continue editing without losing the draft.\n- Update React Router and URI parsing dependencies to releases with security advisory fixes.\n- Share route-loading placeholders and defer optional PWA prompt rendering while preserving startup listeners and accessible loading states.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/e0852ed879da344308617880ad6b98fbaf925c27"
+    },
+    {
+      "id": "preview:d2a05aa3e47f40be8735e077d5d36d3f6fd4760e",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/d2a05aa3e47f40be8735e077d5d36d3f6fd4760e"
+    },
+    {
+      "id": "preview:3cf8b14b5f2d74d2ce49c6b05931e639df930c20",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/3cf8b14b5f2d74d2ce49c6b05931e639df930c20"
+    },
+    {
+      "id": "preview:6816364d0b3dd0e014f5751218e193e2b9e508d1",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/6816364d0b3dd0e014f5751218e193e2b9e508d1"
+    },
+    {
+      "id": "preview:974ea1f11a1025cf76e653d2077dbcfd3f484e61",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/974ea1f11a1025cf76e653d2077dbcfd3f484e61"
+    },
+    {
+      "id": "preview:904f048726d4e28a43a4d658b9e4aeecfc48f66a",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/904f048726d4e28a43a4d658b9e4aeecfc48f66a"
+    },
+    {
+      "id": "preview:623966cb037c59986bf5c1a6b2f6e9b660c5c491",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/623966cb037c59986bf5c1a6b2f6e9b660c5c491"
+    },
+    {
+      "id": "preview:aed216c97860e36ca842a8a1ecf97ed04991931c",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/aed216c97860e36ca842a8a1ecf97ed04991931c"
+    },
+    {
+      "id": "preview:d8bc554c9a466f01bc3d7330c606d423b1339a55",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/d8bc554c9a466f01bc3d7330c606d423b1339a55"
+    },
+    {
+      "id": "preview:683c8c307509294da1e454aaa61d7902bfe04c31",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/683c8c307509294da1e454aaa61d7902bfe04c31"
+    },
+    {
+      "id": "preview:db48b66ed590c0c61550d45dcc03a2d922c0242b",
+      "notes": "- Install the patched WebSocket library used by RxDB to address an upstream high-severity denial-of-service vulnerability.",
+      "source": "https://github.com/carlers/mosaic-life-tracker/commit/db48b66ed590c0c61550d45dcc03a2d922c0242b"
     }
   ]
 }
