@@ -29,6 +29,10 @@ export type DeviceApprovalRequest=Readonly<{
 export type NewDeviceRequest=Readonly<{
   request:DeviceApprovalRequest;
   privateKey:CryptoKey; // memory-only, nonextractable; never serialize
+  /** Preserve the nonextractable CryptoKeyPair for vetted RFC9180 HPKE recipient
+   * decapsulation. Passing only the private CryptoKey makes some HPKE suites
+   * attempt forbidden key export to reconstruct the matching public key. */
+  recipientKeyPair:CryptoKeyPair; // memory-only, never serialize
 }>;
 export type DeviceApprovalPreflight=Readonly<{
   status:'fingerprint-matched-not-approved';
@@ -188,7 +192,7 @@ export async function createNewDeviceApprovalRequest(
   // the genuine full-session verifier to still be ready before returning
   // even this non-approving, ephemeral request to the caller.
   await gate.assertReady(scope);
-  return {request:Object.freeze(request),privateKey:pair.privateKey};
+  return {request:Object.freeze(request),privateKey:pair.privateKey,recipientKeyPair:pair};
 }
 /**
  * Request parsing and independent human fingerprint comparison only.

@@ -15,6 +15,15 @@ describe('dormant Phase D device enrollment request preflight only',()=>{
     const prepared=await createNewDeviceApprovalRequest(
       owner,'synthetic_new_device',keyId,7,now,ready);
     expect(prepared.privateKey.extractable).toBe(false);
+    // RFC9180 vetted HPKE libraries require the complete keypair when the
+    // new device keeps its ECDH private key nonextractable.
+    expect(prepared.recipientKeyPair.privateKey).toBe(prepared.privateKey);
+    expect(prepared.recipientKeyPair.privateKey.extractable).toBe(false);
+    expect(prepared.recipientKeyPair.publicKey.type).toBe("public");
+    const rawPublic = await crypto.subtle.exportKey("raw",prepared.recipientKeyPair.publicKey);
+    expect(Buffer.from(rawPublic).toString("base64url")).toBe(
+      prepared.request.ephemeralPublicKey,
+    );
     expect(prepared.privateKey.algorithm).toMatchObject({
       name:'ECDH',namedCurve:'P-256',
     });
