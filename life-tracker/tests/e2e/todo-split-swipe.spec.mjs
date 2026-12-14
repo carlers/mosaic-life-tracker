@@ -27,7 +27,7 @@ async function swipe(page, direction) {
 }
 
 for (const side of ['left', 'right']) {
-  test('compact calendar keeps month alignment after ' + side + ' panel swipes and resize', async ({ page }) => {
+  test('compact calendar keeps month alignment after ' + side + ' panel swipes and resize @firefox', async ({ page }) => {
     await page.goto(BASE_URL + '/tests/e2e/interaction-contract.html?todoSplitProbe=1&side=' + side);
     const viewport = page.getByTestId('todo-calendar-grid');
     await expect(viewport).toBeVisible();

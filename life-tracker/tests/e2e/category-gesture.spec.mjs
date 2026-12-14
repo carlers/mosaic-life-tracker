@@ -16,20 +16,24 @@ async function center(locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test('mouse: stationary hold opens Edit, then movement lifts category', async ({ page }) => {
-  await page.goto(URL);
-  const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
-  await expect(label).toBeVisible();
-  const point = await center(label);
-  await page.mouse.move(point.x, point.y);
-  await page.mouse.down();
-  await page.waitForTimeout(650);
-  await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
-  await page.mouse.move(point.x, point.y + 105, { steps: 12 });
-  await expect(page.getByTestId('category-drag-active')).toHaveText('yes');
-  await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
-  await page.mouse.up();
-  await expect(page.getByTestId('category-drag-active')).toHaveText('no');
+test.describe('desktop mouse hold category drag', () => {
+  test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
+
+  test('mouse: stationary hold opens Edit, then movement lifts category @firefox', async ({ page }) => {
+    await page.goto(URL);
+    const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
+    await expect(label).toBeVisible();
+    const point = await center(label);
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    await page.waitForTimeout(650);
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
+    await page.mouse.move(point.x, point.y + 105, { steps: 12 });
+    await expect(page.getByTestId('category-drag-active')).toHaveText('yes');
+    await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+    await page.mouse.up();
+    await expect(page.getByTestId('category-drag-active')).toHaveText('no');
+  });
 });
 
 test('touch: stationary hold opens Edit, then movement starts pointer-locked drag', async ({ page }) => {
@@ -115,7 +119,7 @@ test('touch: held category label never selects text or opens the native callout'
 test.describe('desktop category pointer lock and visual lift', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('dragged pill stays beneath Windows-style mouse pointer through variable-height swaps', async ({ page }) => {
+  test('dragged pill stays beneath Windows-style mouse pointer through variable-height swaps @firefox', async ({ page }) => {
     await page.goto(URL);
     const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
     const button = page.getByRole('button', { name: 'Add a task to Work' });
@@ -152,9 +156,20 @@ test.describe('desktop category pointer lock and visual lift', () => {
     const downY = target.y + target.height / 2 + 28;
     await page.mouse.move(start.x, downY, { steps: 10 });
     await expect(page.getByTestId('category-drag-active')).toHaveText('yes');
+    // The stable DOM retains its original order until release. Category
+    // sections visually trade slots through CSS transforms only.
     await expect.poll(() => page.locator('[data-category-reorder-id]').evaluateAll(
       rows => rows.map(row => row.getAttribute('data-category-reorder-id')).join(',')))
-      .toBe('home,work,personal');
+      .toBe('work,home,personal');
+    await expect.poll(() => page.locator('[data-category-reorder-id="home"]')
+      .evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
+    await expect.poll(async () => {
+      const [work, home] = await Promise.all([
+        page.locator('[data-category-reorder-id="work"]').boundingBox(),
+        page.locator('[data-category-reorder-id="home"]').boundingBox(),
+      ]);
+      return Boolean(work && home && home.y < work.y);
+    }).toBe(true);
     await assertPointerLocked(start.x, downY);
 
     const fartherY = Math.min(710, downY + 145);
@@ -163,6 +178,8 @@ test.describe('desktop category pointer lock and visual lift', () => {
 
     const backY = Math.max(8, start.y - 30);
     await page.mouse.move(start.x - 12, backY, { steps: 12 });
+    await expect.poll(() => page.locator('[data-category-reorder-id="home"]')
+      .evaluate(el => getComputedStyle(el).transform)).toBe('none');
     await expect.poll(() => page.locator('[data-category-reorder-id]').evaluateAll(
       rows => rows.map(row => row.getAttribute('data-category-reorder-id')).join(',')))
       .toBe('work,home,personal');
@@ -173,10 +190,69 @@ test.describe('desktop category pointer lock and visual lift', () => {
   });
 });
 
+test.describe('desktop category drop persistence', () => {
+  test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
+
+  test('desktop drop saves the projected order only on release @firefox', async ({ page }) => {
+    await page.goto(URL);
+    const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
+    const start = await center(label);
+    const target = await center(page.locator('[data-category-drag-handle]').filter({ hasText: 'Home' }));
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x, target.y + 40, { steps: 12 });
+    await expect.poll(() => page.locator('[data-category-reorder-id="home"]')
+      .evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
+    await expect(page.getByTestId('category-order')).toHaveText('work,home,personal');
+    await page.mouse.up();
+    await expect(page.getByTestId('category-order')).toHaveText('home,work,personal');
+    await expect.poll(() => page.locator('[data-category-reorder-id]').evaluateAll(
+      rows => rows.map(row => row.getAttribute('data-category-reorder-id')).join(',')))
+      .toBe('home,work,personal');
+  });
+});
+
+test.describe('category actions above sibling category sections', () => {
+  test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
+
+  test('held pill menu stays clickable when it overlaps the following transformed row @firefox', async ({ page }) => {
+    await page.goto(URL);
+    // A short category makes the menu overlap the next category's stacking
+    // context, which previously covered the lower menu buttons.
+    await page.locator('[data-category-reorder-id="work"] > div').evaluate(
+      element => { element.style.minHeight = '48px'; }
+    );
+    const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
+    const at = await center(label);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.waitForTimeout(625);
+    const menu = page.getByRole('group', { name: 'Category actions for Work' });
+    await expect(menu).toBeVisible();
+    await page.mouse.up();
+
+    const moveDown = menu.getByRole('button', { name: 'Move down' });
+    const [buttonRect, neighborRect] = await Promise.all([
+      moveDown.boundingBox(),
+      page.locator('[data-category-reorder-id="home"]').boundingBox(),
+    ]);
+    if (!buttonRect || !neighborRect) throw new Error('Category menu geometry missing');
+    const x = buttonRect.x + buttonRect.width / 2;
+    const y = buttonRect.y + buttonRect.height / 2;
+    expect(y).toBeGreaterThan(neighborRect.y);
+    expect(await page.evaluate(({ x, y }) =>
+      document.elementFromPoint(x, y)?.closest('button')?.textContent?.trim(),
+    { x, y })).toBe('Move down');
+
+    await moveDown.click();
+    await expect(page.getByTestId('category-order')).toHaveText('home,work,personal');
+  });
+});
+
 test.describe('full-width category pill hit area', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('mouse hold from the stretched blank label opens Edit and then drags; plus remains click-only', async ({ page }) => {
+  test('mouse hold from the stretched blank label opens Edit and then drags; plus remains click-only @firefox', async ({ page }) => {
     await page.goto(URL);
     await page.getByTestId('toggle-full-width-category-pills').click();
 
@@ -223,7 +299,7 @@ test.describe('full-width category pill hit area', () => {
     await page.mouse.up();
   });
 
-  test('compact mode still activates drag from the text label', async ({ page }) => {
+  test('compact mode still activates drag from the text label @firefox', async ({ page }) => {
     await page.goto(URL);
     const label = page.locator('[data-category-drag-handle]').filter({ hasText: 'Work' });
     const start = await center(label);
@@ -240,7 +316,7 @@ test.describe('full-width category pill hit area', () => {
 test.describe('centered full-width category text', () => {
   test.use({ hasTouch: false, isMobile: false, viewport: { width: 1152, height: 860 } });
 
-  test('centers text across the whole pill and preserves long-press pointer-locked dragging', async ({ page }) => {
+  test('centers text across the whole pill and preserves long-press pointer-locked dragging @firefox', async ({ page }) => {
     await page.goto(URL);
     await page.getByTestId('toggle-full-width-category-pills').click();
     await page.getByTestId('toggle-full-width-category-text-alignment').click();
@@ -277,7 +353,7 @@ test.describe('centered full-width category text', () => {
     await expect(page.getByTestId('category-drag-active')).toHaveText('no');
   });
 
-  test('alignment preference has no effect on compact pills', async ({ page }) => {
+  test('alignment preference has no effect on compact pills @firefox', async ({ page }) => {
     await page.goto(URL);
     const pill = page.getByRole('button', { name: 'Add a task to Work' });
     const original = await pill.boundingBox();

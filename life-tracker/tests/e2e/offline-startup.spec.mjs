@@ -35,9 +35,11 @@ async function stubPostHog(page) {
   });
 }
 
-test('cached account renders locally while browser claims online and Appwrite is unreachable', async ({
+test('cached account renders locally while browser claims online and Appwrite is unreachable @firefox', async ({
   page,
+  browserName,
 }) => {
+  test.setTimeout(45000);
   let appwriteRequests = 0;
   let releaseAppwrite;
   const heldAppwrite = new Promise((resolve) => { releaseAppwrite = resolve; });
@@ -76,12 +78,24 @@ test('cached account renders locally while browser claims online and Appwrite is
   // useful UI rather than the old page-level Mosaic spinner.
   await expect(page.getByText('Loading Mosaic')).toHaveCount(0);
   await expect(page.locator('[aria-label="Loading"]')).toHaveCount(0);
-  await expect(
-    page
-      .getByRole('status', { name: 'Opening Home' })
-      .or(page.getByRole('status', { name: 'Opening local data' }))
-      .or(page.getByRole('button', { name: 'Checking connection' }).first())
-  ).toBeVisible({ timeout: 1000 });
+  // A fast local startup may mount the usable Calendar before the transient
+  // status indicator is sampled. Both are valid visible offline-first UI.
+  const startupStatus = page
+    .getByRole('status', { name: 'Opening Home' })
+    .or(page.getByRole('status', { name: 'Opening local data' }))
+    .or(page.getByRole('button', { name: 'Checking connection' }));
+  // Calendar months and duplicate connection controls can remain mounted but hidden.
+  const visibleStartupStatus = startupStatus.filter({ visible: true });
+  const calendar = page
+    .getByRole('grid', { name: /calendar/ })
+    .filter({ visible: true })
+    .first();
+  // Firefox's measured cached Home mount is ~1.33s on this runner; keep
+  // Chromium's original 1s startup contract and allow Gecko 2.5s.
+  const startupUiTimeout = browserName === 'firefox' ? 2500 : 1000;
+  await expect.poll(async () =>
+    (await visibleStartupStatus.count() > 0) ||
+    await calendar.isVisible(), { timeout: startupUiTimeout }).toBe(true);
 
   try {
     await expect(page.getByRole('grid', { name: /calendar/ }).first()).toBeVisible({ timeout: 15000 });
@@ -180,7 +194,7 @@ test('cached account renders locally while browser claims online and Appwrite is
   expect(appwriteRequests).toBeGreaterThan(0);
 });
 
-test('Login form renders while initial Appwrite session verification is pending', async ({
+test('Login form renders while initial Appwrite session verification is pending @firefox', async ({
   page,
 }) => {
   await page.addInitScript(() => {

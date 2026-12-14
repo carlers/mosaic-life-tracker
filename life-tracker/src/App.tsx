@@ -2,7 +2,6 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { RouteErrorBoundary } from "./components/layout/RouteErrorBoundary";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
-import { usePwaLifecycle } from "./hooks/usePwaLifecycle";
 import { AppLayout } from "./components/layout/AppLayout";
 
 
@@ -22,17 +21,12 @@ import {
   NotificationsRoutePage,
 } from "./components/layout/routePageComponents";
 
-// The update/install prompt does not need an initial network module fetch.
-const PwaPrompt = lazy(() => import('./components/ui/PwaPrompt').then((m) => ({ default: m.PwaPrompt })));
+// PWA update/install event listeners are installed synchronously in main.tsx.
+// Only the prompt presentation subscribes in this deferred leaf module.
+const PwaPromptGate = lazy(() => import('./components/ui/PwaPromptGate'));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then(({ VerifyEmailPage }) => ({ default: VerifyEmailPage })));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(({ ResetPasswordPage }) => ({ default: ResetPasswordPage })));
 
-
-function PwaPromptGate() {
-  const { installAvailable, updateAvailable } = usePwaLifecycle();
-  if (!installAvailable && !updateAvailable) return null;
-  return <Suspense fallback={null}><PwaPrompt /></Suspense>;
-}
 
 // Authentication UI is not part of signed-in Home's startup dependency graph.
 const AuthPage = lazy(() => import("./pages/AuthPage")
@@ -59,86 +53,72 @@ function BacklogRoute() {
     ? <UncompletedTasksPage /> : <BacklogPage />;
 }
 
+// Both Home and secondary routes render the same accessible loading surface.
+// Vary only the original row heights and Home's full-height layout.
+const ROUTE_FALLBACK_CLASSES = "min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3";
+
 function RouteShellFallback({ label }: { label: string }) {
+  const isHome = label === "HomePage";
   const pageName = label.replace(/Page$/, "");
+  const rows = isHome ? ["h-10", "h-24", "h-24", "h-16"] : ["h-10", "h-20", "h-20"];
+
   return (
     <div
-      className="min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3"
+      className={isHome ? `h-full ${ROUTE_FALLBACK_CLASSES}` : ROUTE_FALLBACK_CLASSES}
       role="status"
       aria-label={`Opening ${pageName}`}
     >
-      <div className="h-10 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-20 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-20 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <span className="sr-only">Opening {pageName}</span>
+      {rows.map((height, index) => (
+        <div key={index} className={`${height} rounded-xl bg-[#1A1A1A]`} aria-hidden="true" />
+      ))}
+      {!isHome && <span className="sr-only">Opening {pageName}</span>}
     </div>
   );
 }
 
-function RouteContent({
-  label,
-  children,
-  fallback,
-}: {
-  label: string;
-  children: ReactNode;
-  fallback?: ReactNode;
-}) {
+function RouteContent({ label, children }: { label: string; children: ReactNode }) {
   return (
     <RouteErrorBoundary label={label}>
-      <Suspense
-        fallback={
-          fallback ?? <RouteShellFallback label={label} />
-        }
-      >
+      <Suspense fallback={<RouteShellFallback label={label} />}>
         {children}
       </Suspense>
     </RouteErrorBoundary>
   );
 }
 
-function HomeRouteFallback() {
-  return (
-    <div
-      className="h-full min-h-[60vh] bg-[#111111] px-4 py-4 space-y-3"
-      role="status"
-      aria-label="Opening Home"
-    >
-      <div className="h-10 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-24 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-24 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-      <div className="h-16 rounded-xl bg-[#1A1A1A]" aria-hidden="true" />
-    </div>
-  );
+// Existing protected routes keep their same label, child and error boundary,
+// while sharing one stable wrapper rather than 26 identical JSX containers.
+function protectedPage(label: string, page: ReactNode) {
+  return <RouteContent label={label}>{page}</RouteContent>;
 }
 
 const protectedPageElements: Record<ProtectedPageId, ReactNode> = {
-  home: <RouteContent label="HomePage" fallback={<HomeRouteFallback />}><HomeRoutePage /></RouteContent>,
-  backlog: <RouteContent label="BacklogPage"><BacklogRoute /></RouteContent>,
-  bucketList: <RouteContent label="BucketListPage"><BucketListPage /></RouteContent>,
-  bucketListDetail: <RouteContent label="BucketListDetailPage"><BucketListDetailPage /></RouteContent>,
-  explore: <RouteContent label="ExplorePage"><ExploreRoutePage /></RouteContent>,
-  friendCalendar: <RouteContent label="FriendCalendarPage"><FriendCalendarPage /></RouteContent>,
-  notifications: <RouteContent label="NotificationsPage"><NotificationsRoutePage /></RouteContent>,
-  messages: <RouteContent label="MessagesPage"><MessagesRoutePage /></RouteContent>,
-  chat: <RouteContent label="ChatPage"><ChatPage /></RouteContent>,
-  account: <RouteContent label="AccountPage"><AccountRoutePage /></RouteContent>,
-  settings: <RouteContent label="SettingsPage"><SettingsRoutePage /></RouteContent>,
-  settingsAccount: <RouteContent label="SettingsAccountPage"><SettingsRoutePage /></RouteContent>,
-  settingsData: <RouteContent label="SettingsDataPage"><SettingsRoutePage /></RouteContent>,
-  settingsStorage: <RouteContent label="StoragePage"><StoragePage /></RouteContent>,
-  settingsAbout: <RouteContent label="SettingsAboutPage"><SettingsRoutePage /></RouteContent>,
-  releaseHistory: <RouteContent label="ReleaseHistoryPage"><ReleaseHistoryRoutePage /></RouteContent>,
-  preferences: <RouteContent label="PreferencesPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceAppearance: <RouteContent label="PreferencesAppearancePage"><PreferencesRoutePage /></RouteContent>,
-  preferenceTasks: <RouteContent label="PreferencesTasksPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceDayView: <RouteContent label="PreferencesDayViewPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceCalendar: <RouteContent label="PreferencesCalendarPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceDiary: <RouteContent label="PreferencesDiaryPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceSocial: <RouteContent label="PreferencesSocialPage"><PreferencesRoutePage /></RouteContent>,
-  preferenceNavigation: <RouteContent label="PreferencesNavigationPage"><PreferencesRoutePage /></RouteContent>,
-  notificationSettings: <RouteContent label="NotificationSettingsPage"><NotificationSettingsRoutePage /></RouteContent>,
-  profile: <RouteContent label="ProfilePage"><ProfileRoutePage /></RouteContent>,
+  home: protectedPage("HomePage", <HomeRoutePage />),
+  backlog: protectedPage("BacklogPage", <BacklogRoute />),
+  bucketList: protectedPage("BucketListPage", <BucketListPage />),
+  bucketListDetail: protectedPage("BucketListDetailPage", <BucketListDetailPage />),
+  explore: protectedPage("ExplorePage", <ExploreRoutePage />),
+  friendCalendar: protectedPage("FriendCalendarPage", <FriendCalendarPage />),
+  notifications: protectedPage("NotificationsPage", <NotificationsRoutePage />),
+  messages: protectedPage("MessagesPage", <MessagesRoutePage />),
+  chat: protectedPage("ChatPage", <ChatPage />),
+  account: protectedPage("AccountPage", <AccountRoutePage />),
+  settings: protectedPage("SettingsPage", <SettingsRoutePage />),
+  settingsAccount: protectedPage("SettingsAccountPage", <SettingsRoutePage />),
+  settingsData: protectedPage("SettingsDataPage", <SettingsRoutePage />),
+  settingsStorage: protectedPage("StoragePage", <StoragePage />),
+  settingsAbout: protectedPage("SettingsAboutPage", <SettingsRoutePage />),
+  releaseHistory: protectedPage("ReleaseHistoryPage", <ReleaseHistoryRoutePage />),
+  preferences: protectedPage("PreferencesPage", <PreferencesRoutePage />),
+  preferenceAppearance: protectedPage("PreferencesAppearancePage", <PreferencesRoutePage />),
+  preferenceTasks: protectedPage("PreferencesTasksPage", <PreferencesRoutePage />),
+  preferenceDayView: protectedPage("PreferencesDayViewPage", <PreferencesRoutePage />),
+  preferenceCalendar: protectedPage("PreferencesCalendarPage", <PreferencesRoutePage />),
+  preferenceDiary: protectedPage("PreferencesDiaryPage", <PreferencesRoutePage />),
+  preferenceSocial: protectedPage("PreferencesSocialPage", <PreferencesRoutePage />),
+  preferenceNavigation: protectedPage("PreferencesNavigationPage", <PreferencesRoutePage />),
+  notificationSettings: protectedPage("NotificationSettingsPage", <NotificationSettingsRoutePage />),
+  profile: protectedPage("ProfilePage", <ProfileRoutePage />),
 };
 
 function App() {
@@ -196,7 +176,7 @@ export function AppWithErrorBoundary() {
   return (
     <ErrorBoundary label="root">
       <App />
-      <PwaPromptGate />
+      <Suspense fallback={null}><PwaPromptGate /></Suspense>
     </ErrorBoundary>
   );
 }
