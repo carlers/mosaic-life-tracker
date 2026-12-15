@@ -103,7 +103,7 @@ export async function signScratchRootRotation(
     v:1,alg:ALG,deviceId:device.deviceId,nonce:nonce(),
     issuedAt,expiresAt:issuedAt+120000,signature:'',
   };
-  if(!Number.isSafeInteger(proof.expiresAt))invalid();
+  if(!Number.isSafeInteger(proof.expiresAt)||!NONCE.test(proof.nonce))invalid();
   const sig=new Uint8Array(await crypto.subtle.sign(
     {name:'ECDSA',hash:'SHA-256'},device.privateKey,
     signatureMessage(transcript,proof)));
