@@ -56,3 +56,65 @@ The owner executed the source-pinned, exact private Ops Main/CI, root/HMAC and i
 **Important drift:** Git `infrastructure/mosaic-backend.mjs` still defines `create("users")` for those six tables and the bucket. The installed isolated Scratch ACLs therefore **do not match this source manifest**. Do not apply a generic schema reconciliation that reintroduces broad CREATE grants as an incidental “repair”. Reconcile compatibility for nonencrypted owners, then preserve least-privilege grants through a separately approved, exact-source migration. The metadata audit establishes no per-row or per-file UPDATE/DELETE cutoff, old PWA denial, trusted Function/MCP/DR guard, or serializable owner encrypted-floor switch. The fact that CREATE rights are absent does NOT prove existing rows/files are immutable.
 
 `classifyOwnerSharedScratchAclAudit` is a **pure parser of owner-provided marker strings**, not a verifier of host identity, source/HMAC signatures or execution authenticity. It rejects incomplete or contradictory markers and explicitly returns `writerFloorVerified:false` and `activationAuthorized:false`. Its scope is documentation/review only; do not wire to active runtime or use as release readiness. Required next checks: bounded read-only row/file permission inventory without disclosing user data, followed by synthetic old-PWA and privileged writer negative tests under independently approved runtime guards. Full E2EE remains NO-GO.
+
+
+## 2026-12-15 trusted owner Scratch bounded row/file ACL census — seven empty inventories
+
+Owner executed the *corrected*, source/CI/HMAC and Appwrite 2.6.2 pinned private Ops read-only
+audit after the first malformed REST-select attempt failed closed. Current private Ops
+`main@97de73c817ee1f82a7bb6b910df2c2f0d4f2de1a` contains the corrected
+flat `select.values=["$id","$permissions"]` query, fixed 100-entry/resource limit,
+GET-only paths and sanitized errors. All three exact-main push CI workflows passed.
+Owner transcript markers verified the source/host/M2/backup/single API/version and
+confirmed the seven table/bucket-level browser CREATE grants were ABSENT.
+
+For each current isolated Scratch surface — `tasks`, `categories`, `diary`,
+`bucket_list_items`, `bucket_task_links`, `settings`, and Storage bucket
+`task_images` — the completed per-row/per-file metadata scan reported
+**TOTAL 0 / MUTABLE 0 / UNKNOWN 0**. No historical owner row or file exists on
+these **seven scoped** surfaces to carry a directly mutable legacy ACL at audit time.
+This is neither a serializable snapshot nor evidence about all Scratch tables,
+any other project, backups, browser caches, or historical production data.
+
+The protected audit **explicitly** reports
+`ROW_FILE_CENSUS_NOT_SERIALIZABLE_NOT_OLD_PWA_REPLAY`,
+`PRIVILEGED_FUNCTION_MCP_DR_WRITERS_NOT_ASSESSED`, and
+`READ_ONLY_NO_E2EE_WRITER_FLOOR_OR_ACTIVATION`. Therefore the next acceptance
+step is **not another row/file census**: it is separate, authorized
+**synthetic-only historical PWA/direct-write and privileged-writer denial**
+testing, after a source-pinned server-enforced protected-owner floor and a
+compatible non-E2EE writer route are designed. The old active signed v1/M2
+Function is not that new floor; the protected v2 tables, authorized
+enrollment/revocation transaction, and encrypted sync/media/communication path
+are still missing. Do not create synthetic rows or change ACLs under a
+read-only audit approval.
+
+`classifyOwnerSharedScratchRowFileAclAudit` is an offline, strict 18-marker
+aggregate classifier with 100-item/resource bounds and no secret/ID/raw ACL
+inputs. Its output is **owner-shared text, not independent root attestation**;
+even a complete all-zero transcript returns
+`writerFloorVerified:false`, `activationAuthorized:false`, and
+`oldPwaReplayAssessed:false`. It must remain disconnected from active
+authorization/rollout decisions. Source-only evidence is tracked in
+[app issue #1662](https://github.com/carlers/mosaic-life-tracker/issues/1662)
+and [private Ops #295](https://github.com/carlers/mosaic-server-ops/issues/295).
+
+### Narrow synthetic-only old-writer gate design (not executed or approved as a write)
+
+Before a future Scratch mutation, independently review an installed
+server-authoritative encrypted-owner epoch gate and classic nonencrypted-owner
+writer compatibility. For a **new disposable, MFA-enrolled synthetic account
+only**, save its local unsent-edit rescue fixture; record exact app/Function/
+schema/permissions source and Scratch identity. Attempt a historical PWA
+queued/direct TablesDB CREATE/UPDATE, trusted Function owner-row CREATE/CAS,
+TodoMate batch, direct classic Storage create/update, separately privileged MCP
+create and a DR restore-mode *preflight* (never a restore to a shared database).
+For an epoch-locked encrypted owner, require explicit server DENY with
+readback that no synthetic plaintext row, file or cross-user change occurred.
+For an ordinary compatible synthetic owner, require the reviewed server route
+continue to function without exposing broad browser CREATE. Any inaccessible
+Function, MCP, DR or historical installed-PWA route is **UNASSESSED**,
+not an implicit pass; any uncertain mutation stops and preserves forensic
+state. Proof requires distinct owner authorization, fresh source/CI/runtime
+pins, scoped synthetic cleanup and exact post-test readback. No current
+approval grants these writes.
