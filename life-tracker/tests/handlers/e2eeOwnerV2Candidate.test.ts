@@ -53,7 +53,7 @@ describe('Scratch-only V2 prospective writer, not dispatched',()=>{
     vi.stubEnv('APPWRITE_FUNCTION_PROJECT_ID',SCRATCH_OWNER_V2_PROJECT);
     vi.stubEnv('MOSAIC_E2EE_OWNER_V2_ENABLED','true');
     vi.stubEnv('MOSAIC_E2EE_OWNER_V2_ALLOWED_OWNER_IDS',owner);
-    verify.mockClear();
+    verify.mockReset();verify.mockResolvedValue(true);
   });
   afterEach(()=>vi.unstubAllEnvs());
   it('fails closed unless project, opt-in, allowlist and completed MFA all match',async()=>{
@@ -74,6 +74,55 @@ describe('Scratch-only V2 prospective writer, not dispatched',()=>{
       db,owner,payload,'jwt',undefined as unknown as typeof verify)).status).toBe(401);
     expect(db.createRow).not.toHaveBeenCalled();
     expect(db.updateRows).not.toHaveBeenCalled();
+  });
+  it('rejects every truthy non-boolean MFA result before any v2 write, read or scan',async()=>{
+    const {payload,storedRoot,record}=await candidate();
+    const db=setupDb(storedRoot);
+    const candidateHandlers=require(
+      '../../appwrite-functions/message-action/e2ee-owner-v2-candidate.js'
+    ) as {
+      handleProspectiveOwnerV2Get:(...args:unknown[])=>Promise<{status:number}>;
+      handleProspectiveOwnerV2Scan:(...args:unknown[])=>Promise<{status:number}>;
+    };
+    const get={operation:'get',rowId:record.rowId,
+      collection:'tasks',expectedKeyId:record.envelope.kid,
+      expectedGeneration:1,expectedOpId:payload.opId};
+    const scan={operation:'scan',collection:'tasks',limit:10,
+      cursor:null,expectedKeyId:record.envelope.kid,expectedGeneration:1};
+    for(const invalid of ['granted',1,{mfa:true},['valid'],new Boolean(true)]){
+      const unsafe=vi.fn(async()=>invalid as unknown as boolean);
+      expect((await handleProspectiveOwnerV2Put(db,owner,payload,'jwt',unsafe)).status)
+        .toBe(401);
+      expect((await candidateHandlers.handleProspectiveOwnerV2Get(
+        db,owner,get,'jwt',unsafe)).status).toBe(401);
+      expect((await candidateHandlers.handleProspectiveOwnerV2Scan(
+        db,owner,scan,'jwt',unsafe)).status).toBe(401);
+    }
+    expect(db.createRow).not.toHaveBeenCalled();
+    expect(db.updateRows).not.toHaveBeenCalled();
+    expect(db.listRows).not.toHaveBeenCalled();
+    expect(db.getRow).not.toHaveBeenCalled();
+  });
+  it('rejects truthy non-boolean MFA returned after the first root read',async()=>{
+    const {payload,storedRoot}=await candidate(),db=setupDb(storedRoot);
+    verify.mockReset().mockResolvedValueOnce(true)
+      .mockResolvedValueOnce({valid:true} as unknown as boolean);
+    const result=await handleProspectiveOwnerV2Put(db,owner,payload,'jwt',verify);
+    expect(result.status).toBe(401);
+    expect(verify).toHaveBeenCalledTimes(2);
+    expect(db.createRow).not.toHaveBeenCalled();
+    expect(db.updateRows).not.toHaveBeenCalled();
+  });
+  it('does not acknowledge a committed write after a truthy but invalid final MFA result',async()=>{
+    const {payload,storedRoot}=await candidate(),db=setupDb(storedRoot);
+    verify.mockReset().mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce('true' as unknown as boolean);
+    const result=await handleProspectiveOwnerV2Put(db,owner,payload,'jwt',verify);
+    expect(result.status).toBe(401);
+    expect(db.createRow).toHaveBeenCalledOnce();
+    // A DENIAL cannot retroactively undo a committed write.
+    // This dormant candidate requires a reviewed atomic authorizer before enablement.
   });
   it('does not stage a create when MFA expires during the first root read',async()=>{
     const {payload,storedRoot}=await candidate(),db=setupDb(storedRoot);

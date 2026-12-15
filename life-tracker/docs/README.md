@@ -2,6 +2,7 @@
 | MCP production release readiness | [MCP rollout gates](MCP_PRODUCTION_ROLLOUT.md), [separate sidecar](../mcp-server/README.md) | Production OAuth currently off; no Scratch/Production credential reuse |
 
 E2EE owner-root epoch: [unwired Scratch deterministic unique-claim source and backend proof requirements](E2EE_ROOT_EPOCH_CLAIM_DESIGN.md) — NOT a functioning installed transaction.
+E2EE root device signing: [nonextractable P-256 browser/device signature, strict server verification and uninstalled proof-use journal](E2EE_ROOT_DEVICE_SIGNATURE_PROTOTYPE.md) — source-only, NOT a trusted enrollment or live replay fence.
 E2EE pre-December source acceptance: [exact staging CI evidence and remaining non-bypassable hosted gates](E2EE_PRE_DECEMBER_SOURCE_ACCEPTANCE.md) — **not launch-ready**.
 E2EE browser cryptography selection: [HPKE/MLS supply-chain advisories and exact-version approval gate](E2EE_CRYPTO_LIBRARY_SECURITY_GATE.md) — no vendor selected or enabled.
 E2EE plaintext migration writer closure: [live dev source sink and negative-replay matrix](E2EE_PLAINTEXT_WRITER_CLOSURE_MATRIX.md) — read-only inventory; **no server write fence proven**.
