@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   assertSafeTarget,
+  assertLegacyDrRestoreTargetAllowed,
+  runRestoreCli,
   createImportedUser,
   indexCreateInput,
   loadCommittedSnapshot,
@@ -39,6 +41,66 @@ describe('DR restore CLI', () => {
       endpoint: 'https://sgp.cloud.appwrite.io/v1',
       verifyOnly: true,
     });
+  });
+
+  it('blocks legacy DR restore and verify-only CLI to isolated E2EE Scratch before IO', async () => {
+    const isolated = '6b00671500279e901846';
+    const snapshot = '20260927T010203004Z';
+    const argv = [
+      '--snapshot', snapshot, '--target-project', isolated,
+      '--endpoint', 'https://129-221-244-67.sslip.io/v1',
+    ];
+    for (const kind of [argv, [...argv, '--verify-only']]) {
+      expect(() => parseArgs(kind)).toThrow(
+        'Legacy DR restore and verification disabled for isolated E2EE Scratch'
+      );
+      // No credentials are provided. Refusal must happen before the
+      // encrypted R2 reader or target Appwrite client can be constructed.
+      await expect(runRestoreCli({
+        argv: kind,
+        env: {},
+        log: vi.fn(),
+      })).rejects.toThrow(
+        'Legacy DR restore and verification disabled for isolated E2EE Scratch'
+      );
+    }
+    const clients = {
+      users: { list: vi.fn() },
+      tablesDB: { list: vi.fn() },
+      storage: { listBuckets: vi.fn() },
+    };
+    await expect(assertSafeTarget({
+      targetProjectId: isolated,
+      sourceProjectId: 'ordinary-source',
+      clients: clients as any,
+    })).rejects.toThrow(
+      'Legacy DR restore and verification disabled for isolated E2EE Scratch'
+    );
+    expect(clients.users.list).not.toHaveBeenCalled();
+    expect(clients.tablesDB.list).not.toHaveBeenCalled();
+    expect(clients.storage.listBuckets).not.toHaveBeenCalled();
+  });
+
+  it('preserves existing targets and rejects only exact isolated Scratch ID', () => {
+    for (const target of [
+      '6ae94a2100014d01f5ed', // normal Preview
+      '6ae9599c002ab812f9c3', // Production (other checks still apply)
+      '6ae1bf2e00034572451b', // TEST (other checks still apply)
+      '6b00671500279e901846-old',
+      'dr-project',
+    ]) {
+      expect(() => assertLegacyDrRestoreTargetAllowed(target)).not.toThrow();
+      expect(parseArgs([
+        '--snapshot', 'synthetic-fixture',
+        '--target-project', target,
+        '--endpoint', 'https://sgp.cloud.appwrite.io/v1',
+      ]).targetProject).toBe(target);
+    }
+    // An administrator cannot make the old handler accept Scratch by adding
+    // a second project flag or injecting an endpoint/verify-only argument.
+    expect(() => assertLegacyDrRestoreTargetAllowed(
+      '6b00671500279e901846'
+    )).toThrow('Legacy DR restore and verification disabled');
   });
 
   it('parses newline-delimited records without inventing empty records', () => {
