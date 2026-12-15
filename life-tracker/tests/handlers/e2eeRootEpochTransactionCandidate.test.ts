@@ -176,6 +176,55 @@ describe('unwired Scratch-only atomic owner-root epoch transaction candidate',()
     expect(db.createRow).not.toHaveBeenCalled();
     expect(db.root().generation).toBe(1);
   });
+  it('rejects truthy non-boolean MFA or root-possession verifier receipts before staging',async()=>{
+    for(const invalid of ['allowed',1,{authorized:true},['ok'],new Boolean(true)]){
+      const db=fakeDb();
+      verify.mockReset().mockImplementation(async()=>invalid as unknown as boolean);
+      await expect(invoke(db)).rejects.toThrow('unavailable or unverified');
+      expect(db.createTransaction).not.toHaveBeenCalled();
+      expect(db.createRow).not.toHaveBeenCalled();
+      verify.mockReset().mockResolvedValue(true);
+      verifyRootAuthorization.mockReset()
+        .mockImplementation(async()=>invalid as unknown as boolean);
+      await expect(invoke(db)).rejects.toThrow('unavailable or unverified');
+      expect(db.createTransaction).not.toHaveBeenCalled();
+      expect(db.updateRow).not.toHaveBeenCalled();
+      verifyRootAuthorization.mockReset().mockResolvedValue(true);
+    }
+  });
+  it('rejects truthy non-boolean MFA and possession receipt after transaction staging',async()=>{
+    // MFA gate: 1st and 2nd checks pass; the 3rd must not authorize commit.
+    const db=fakeDb();
+    verify.mockReset().mockResolvedValueOnce(true).mockResolvedValueOnce(true)
+      .mockImplementation(async()=>({mfa:'complete'}) as unknown as boolean);
+    await expect(invoke(db)).rejects.toThrow('unavailable or unverified');
+    expect(db.createRow).toHaveBeenCalledOnce();
+    expect(db.updateRow).toHaveBeenCalledOnce();
+    expect(db.updateTransaction).toHaveBeenCalledWith({
+      transactionId:'tx_1',rollback:true,
+    });
+    expect(db.updateTransaction).not.toHaveBeenCalledWith({
+      transactionId:'tx_1',commit:true,
+    });
+    expect(db.root().generation).toBe(1);
+    expect(db.claims.size).toBe(0);
+
+    // Device/root possession: first proof passes, second is a truthy object.
+    verify.mockReset().mockResolvedValue(true);
+    verifyRootAuthorization.mockReset().mockResolvedValueOnce(true)
+      .mockImplementation(async()=>({signatureValid:true}) as unknown as boolean);
+    const db2=fakeDb();
+    await expect(invoke(db2)).rejects.toThrow('unavailable or unverified');
+    expect(verifyRootAuthorization).toHaveBeenCalledTimes(2);
+    expect(db2.updateTransaction).toHaveBeenCalledWith({
+      transactionId:'tx_1',rollback:true,
+    });
+    expect(db2.updateTransaction).not.toHaveBeenCalledWith({
+      transactionId:'tx_1',commit:true,
+    });
+    expect(db2.root().generation).toBe(1);
+    expect(db2.claims.size).toBe(0);
+  });
   it('denies revoked/expired root authorization immediately before commit and rolls back both stages',async()=>{
     const db=fakeDb();
     verifyRootAuthorization.mockReset()

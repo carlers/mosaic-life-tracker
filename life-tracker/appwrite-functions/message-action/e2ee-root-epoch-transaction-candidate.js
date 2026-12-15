@@ -98,7 +98,8 @@ async function prospectiveScratchRootEpochTransaction(
        rootAuthorizationProof)denied();
   const allowed=(process.env.MOSAIC_E2EE_ROOT_TX_ALLOWED_OWNER_IDS||'')
     .split(',').map(s=>s.trim()).filter(Boolean);
-  if(!allowed.includes(callerId)||!await verifySession(callerId,sessionJwt))denied();
+  if(!allowed.includes(callerId)||
+     (await verifySession(callerId,sessionJwt))!==true)denied();
   const claim=planScratchOwnerRootEpochClaim(
     {projectId:PROJECT,ownerId:callerId},expectedGeneration,proposal);
   if(typeof expectedEnvelope!=='string')denied();
@@ -112,6 +113,8 @@ async function prospectiveScratchRootEpochTransaction(
   const oldDigest=digest(expectedEnvelope),newDigest=digest(nextEnvelope);
   if(!SHA.test(oldDigest)||!SHA.test(newDigest)||oldDigest===newDigest)denied();
 
+  // A verifier's success MUST be the literal boolean true; strings, objects,
+  // arrays and non-boolean status payloads are not authorization receipts.
   // Root rotation must NOT be authorized by account login + MFA alone.
   // This fixed server-computed transcript binds a FUTURE independently vetted
   // device-signature verifier to the exact old and proposed wrapped roots.
@@ -125,11 +128,11 @@ async function prospectiveScratchRootEpochTransaction(
     operationId:claim.operationId,
     beforeEnvelopeSha256:oldDigest,afterEnvelopeSha256:newDigest,
   });
-  if(!await verifyRootAuthorization(authorization,rootAuthorizationProof))denied();
+  if((await verifyRootAuthorization(authorization,rootAuthorizationProof))!==true)denied();
 
   // The MFA session may expire while the root read awaits. Before any
   // transaction stage, independently recheck the trusted gate.
-  if(!await verifySession(callerId,sessionJwt))denied();
+  if((await verifySession(callerId,sessionJwt))!==true)denied();
   const tx=await db.createTransaction();
   const id=transactionId(tx?.$id);
   let attemptingCommit=false;
@@ -147,8 +150,9 @@ async function prospectiveScratchRootEpochTransaction(
       data:nextRoot,permissions:[Permission.read(Role.user(callerId))],
       transactionId:id,
     });
-    if(!await verifySession(callerId,sessionJwt)||
-       !await verifyRootAuthorization(authorization,rootAuthorizationProof))denied();
+    if((await verifySession(callerId,sessionJwt))!==true||
+       (await verifyRootAuthorization(authorization,rootAuthorizationProof))!==true)
+      denied();
     attemptingCommit=true;
     const committed=await db.updateTransaction({transactionId:id,commit:true});
     if(committed?.status!=='committed')denied();
