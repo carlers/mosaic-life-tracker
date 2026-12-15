@@ -159,3 +159,71 @@ export function classifyOwnerSharedScratchRowFileAclAudit(lines){
     activationAuthorized:false,
   });
 }
+
+
+/**
+ * Classification of a user-pasted, ONE-SHOT synthetic user-JWT direct CREATE
+ * denial transcript. These are unsigned, forgeable strings, NOT a root
+ * attestation, independent Appwrite readback, installed-PWA replay, or an
+ * encrypted-owner authorization/activation token.
+ *
+ * Hardcoded marker vocabulary prevents success, unrecognized resources, error
+ * bodies, credentials or row/file identifiers from being interpreted as proof.
+ */
+const SYNTHETIC_DENIAL_PREFIX='MOSAIC_E2EE_SYNTHETIC_LEGACY_DENIAL_';
+const SYNTHETIC_DENIAL_FIXED=Object.freeze([
+  'OWNER_EXACT_PRIVATE_MAIN_CI_SOURCE_SYNTHETIC_ONLY_PASS',
+  'OWNER_ROOT_AND_INSTALLED_PIN_PASS',
+  'ORIGINAL_SIGNED_V1_M2_AND_BACKUP_PASS',
+  'INSTALLED_2_6_2_API_COUNT_1_PASS',
+  'PUBLIC_API_VERSION_2_6_2_PASS',
+  'SEVEN_GRANTS_CLOSED_AND_EMPTY_PASS',
+  'EXISTING_MFA_SYNTHETIC_ADMIN_JWT_PASS',
+  'SEVEN_JWT_CLIENT_CREATE_DENIALS_ZERO_RESIDUE_PASS',
+  'NOT_AN_INSTALLED_PWA_OR_INTERACTIVE_MFA_TEST',
+  'FUNCTION_MCP_DR_AND_PER_OWNER_EPOCH_NOT_TESTED',
+  'NO_E2EE_WRITER_FLOOR_OR_ACTIVATION',
+  'OWNER_SYNTHETIC_DENIAL_COMPLETE',
+]);
+const SYNTHETIC_DENIAL_RESOURCES=Object.freeze([
+  ...E2EE_LEGACY_FLOOR_PRIVATE_TABLES.map(tableId=>
+    'TABLE_'+tableId.toUpperCase()),
+  'BUCKET_TASK_IMAGES',
+]);
+const SYNTHETIC_DENIAL_MARKERS=Object.freeze([
+  ...SYNTHETIC_DENIAL_FIXED.map(s=>SYNTHETIC_DENIAL_PREFIX+s),
+  ...SYNTHETIC_DENIAL_RESOURCES.map(s=>SYNTHETIC_DENIAL_PREFIX+
+    s+'_CLIENT_CREATE_DENIED_ABSENT_PASS'),
+]);
+const SYNTHETIC_DENIAL_SET=new Set(SYNTHETIC_DENIAL_MARKERS);
+const SYNTHETIC_DENIAL_ERROR='Scratch synthetic JWT markers incomplete or untrusted';
+
+/** Never use this output as runtime security or release readiness evidence. */
+export function classifyOwnerSharedScratchSyntheticLegacyDenial(lines){
+  if(!Array.isArray(lines)||
+     lines.length!==SYNTHETIC_DENIAL_MARKERS.length||
+     lines.some(s=>typeof s!=='string'||s.length>170||
+       !/^MOSAIC_E2EE_SYNTHETIC_LEGACY_DENIAL_[A-Z0-9_]+$/.test(s))||
+     new Set(lines).size!==lines.length||
+     lines.some(s=>!SYNTHETIC_DENIAL_SET.has(s)))
+    throw Error(SYNTHETIC_DENIAL_ERROR);
+  return Object.freeze({
+    status:'OWNER_SHARED_SYNTHETIC_JWT_MARKERS_NOT_HOST_ATTESTED',
+    projectId:'6b00671500279e901846',
+    expectedResourceCount:7,
+    scopedResources:Object.freeze([...E2EE_LEGACY_FLOOR_PRIVATE_TABLES,
+      'task_images']),
+    directCreateDenialsReported:7,
+    zeroResidueReported:true,
+    tokenKind:'ADMIN_ISSUED_SHORT_LIVED_USER_JWT',
+    independentHostAttestationVerified:false,
+    interactiveMfaLoginVerified:false,
+    installedOldPwaReplayVerified:false,
+    historicalUpdateDeleteVerified:false,
+    privilegedFunctionMcpDrVerified:false,
+    ownerEpochWriterFloorVerified:false,
+    normalUnencryptedAccountCompatibilityVerified:false,
+    writerFloorVerified:false,
+    activationAuthorized:false,
+  });
+}
