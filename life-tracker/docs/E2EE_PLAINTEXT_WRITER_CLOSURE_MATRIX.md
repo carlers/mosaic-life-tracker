@@ -118,3 +118,61 @@ not an implicit pass; any uncertain mutation stops and preserves forensic
 state. Proof requires distinct owner authorization, fresh source/CI/runtime
 pins, scoped synthetic cleanup and exact post-test readback. No current
 approval grants these writes.
+
+
+## 2026-12-15 completed synthetic JWT direct-CREATE denial — exact seven resource scope
+
+The owner executed the private Ops source/CI/HMAC/installed Appwrite 2.6.2-pinned
+one-shot **synthetic-only** legacy direct-write probe. All success markers
+`MOSAIC_E2EE_SYNTHETIC_LEGACY_DENIAL_*` passed, including the six classic
+TablesDB CREATE denials (`tasks`, `categories`, `diary`,
+`bucket_list_items`, `bucket_task_links`, `settings`), the
+`task_images` CREATE denial, and the final seven-resource empty/zero-residue
+readback. The script verified the existing MFA-enabled synthetic account and
+used a short-lived **admin-issued user JWT** for each client-scoped attempted
+write, never an Appwrite admin key for the candidate POST. Connected read-only
+postchecks confirmed zero task rows and zero files. The signed original v1/M2
+Function and backup were preserved, and E2EE remains OFF. The exact operator
+output and private Ops commit are recorded in
+[Ops #295](https://github.com/carlers/mosaic-server-ops/issues/295#issuecomment-7752848896).
+
+**Claim ceiling:** This is evidence of **seven authenticated JWT direct CREATE
+denials under the installed ACLs**, not authenticated historical installed-PWA
+replay, old-client owner-row UPDATE/DELETE (empty old objects), login-based MFA,
+conditional per-encrypted-owner write fencing, social/private media
+compatibility, privileged Function/MCP/DR denial, ciphertext at rest, or a
+whole-app E2EE approval. Do not rerun the one-shot script or erase its
+protective intent journal.
+
+## 2026-12-15 privileged writer triage — MCP routing and legacy DR refusal (source only)
+
+Independent Git source inspection of the current dormant E2EE draft shows
+`mcp-server/server/config.js` pins the existing OAuth/MCP writer to the
+**legacy Appwrite Cloud scratch and production projects**, not the isolated
+Oracle E2EE Scratch project `6b00671500279e901846`.
+`mcp-server/server/repository.js` explicitly blocks Production writes but
+has a privileged `TablesDB.createRow` task-writing route in its configured
+scratch tenant. The isolated Oracle E2EE Scratch environment is **not**
+reachable through that existing pinned configuration without a future
+authorized code/config/credential change. This is source-level scope
+classification, **not** hosted MCP rejection, encrypted-owner enforcement
+or protection against arbitrary future privileged integrations.
+
+`scripts/dr-restore.mjs` historically accepted a caller-selected
+`--target-project` and can recreate user records, plaintext owner rows and
+legacy Storage files using an administrative target key; its generic
+nonempty-target preflight is not an E2EE owner-epoch security policy. As
+additional source-only defense in depth, the CLI `parseArgs` and
+`assertSafeTarget` now reject **exact** isolated Oracle E2EE Scratch ID
+`6b00671500279e901846`, even with `--verify-only`, **before** credential
+lookup, R2 fetch or Appwrite network operations. Unit negatives confirm
+that other project selectors keep their previous parsing semantics, while
+the isolated Scratch project always fails closed.
+
+This change does **not** guard direct programmatic invocation of
+`restoreSnapshot`, an independently installed DR operator, a privileged
+Appwrite API key, Function or MCP, and does not change existing Preview or
+Production DR policies. E2EE-encrypted-owner restore requires a separate
+target-pinned signed operator with owner epoch, ciphertext and backup
+compatibility checks, independent approval, and actual hosted negative
+replay/restore tests. E2EE remains NO-GO.
