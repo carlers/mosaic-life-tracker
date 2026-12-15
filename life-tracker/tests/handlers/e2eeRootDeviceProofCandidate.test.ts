@@ -6,8 +6,7 @@ import {createScratchRootSigningDevice,signScratchRootRotation} from
 const require=createRequire(import.meta.url);
 const {
   verifyScratchDeviceSignature,deviceSignatureBytes,proofUseId,PURPOSE,ALG,
-}=require('../../appwrite-functions/message-action/e2ee-root-device-proof-candidate.js')
-  as {
+}=require('../../appwrite-functions/message-action/e2ee-root-device-proof-candidate.js') as {
     verifyScratchDeviceSignature:(t:unknown,p:unknown,
       lookup:unknown)=>Promise<null|Record<string,unknown>>;
     deviceSignatureBytes:(t:unknown,p:unknown)=>Buffer;
