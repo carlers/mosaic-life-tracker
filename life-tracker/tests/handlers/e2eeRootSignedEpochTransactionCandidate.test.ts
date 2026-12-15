@@ -162,7 +162,7 @@ describe('UNWIRED signed Scratch owner epoch + proof-use + root atomic transacti
     expect(db.claims.size).toBe(1);
     expect(db.uses.size).toBe(1);
     expect(db.root()).toMatchObject({key_id:MID,generation:5,envelope:eMid});
-    expect(verify).toHaveBeenCalledTimes(3);
+    expect(verify).toHaveBeenCalledTimes(4);
     expect(lookup).toHaveBeenCalledTimes(2);
     expect(db.createRow.mock.calls[0][0].transactionId).toBe('tx_1');
     expect(db.createRow.mock.calls[1][0].transactionId).toBe('tx_1');
@@ -229,6 +229,27 @@ describe('UNWIRED signed Scratch owner epoch + proof-use + root atomic transacti
     expect(db.root().generation).toBe(4);
     expect(db.claims.size).toBe(0);
     expect(db.uses.size).toBe(0);
+    expect(db.updateTransaction).not.toHaveBeenCalledWith({
+      transactionId:'tx_1',commit:true,
+    });
+  });
+  it('refuses commit when MFA expires during the final asynchronous device lookup',async()=>{
+    const {device,directory}=await setup(),db=fakeDb();
+    let lookups=0;
+    const lookup=vi.fn(async()=>{
+      if(++lookups===2)verify.mockResolvedValue(false);
+      return directory;
+    });
+    const {p,proof}=await signed(device);
+    await expect(run(db,lookup,p,proof)).rejects.toThrow('unavailable');
+    expect(lookups).toBe(2);
+    expect(verify).toHaveBeenCalledTimes(4);
+    expect(db.events).toEqual([
+      'begin','stage-claim','stage-use','stage-root','rollback',
+    ]);
+    expect(db.claims.size).toBe(0);
+    expect(db.uses.size).toBe(0);
+    expect(db.root().generation).toBe(4);
     expect(db.updateTransaction).not.toHaveBeenCalledWith({
       transactionId:'tx_1',commit:true,
     });

@@ -177,6 +177,10 @@ async function prospectiveScratchSignedOwnerRootRotation({
     if(again?.status!=='signature-verified-not-consumed'||
        again.proofUseId!==useId||
        again.signedMessageSha256!==receipt.signedMessageSha256)deny();
+    // A device-directory lookup can await remote I/O while MFA is revoked.
+    // Recheck completed MFA AFTER that lookup, directly before commit.
+    // This still cannot serialize revocation with a database commit.
+    if(await verifySession(ownerId,sessionJwt)!==true)deny();
     commitStarted=true;
     const commit=await db.updateTransaction({
       transactionId:txId,commit:true,
