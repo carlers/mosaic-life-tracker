@@ -86,3 +86,76 @@ export function classifyOwnerSharedScratchAclAudit(lines){
     activationAuthorized:false,
   });
 }
+
+
+/**
+ * Classify the *owner-shared text markers* of a completed, read-only Scratch
+ * row/file permissions census. These strings are forgeable and are NOT proof
+ * of root provenance, currently enforced ACL, old-client denial, a stable
+ * snapshot or any E2EE activation prerequisite.
+ *
+ * Never ingest raw API responses, row/file metadata or arbitrary shell logs.
+ */
+const ROW_FILE_PREFIX='MOSAIC_E2EE_ROW_FILE_ACL_AUDIT_';
+const ROW_FILE_FIXED=Object.freeze([
+  'OWNER_EXACT_PRIVATE_MAIN_CI_SOURCE_READ_ONLY_PASS',
+  'OWNER_ROOT_AND_INSTALLED_PIN_PASS',
+  'ORIGINAL_SIGNED_V1_M2_AND_BACKUP_PASS',
+  'INSTALLED_2_6_2_IMAGE_FINGERPRINT_AND_API_COUNT_1_PASS',
+  'PUBLIC_API_VERSION_2_6_2_PASS',
+  'SEVEN_BROWSER_CREATE_GRANTS_ABSENT_PASS',
+  'ROW_FILE_ACL_METADATA_SCAN_BOUND_100_EACH_COMPLETE',
+  'ROW_FILE_CENSUS_NOT_SERIALIZABLE_NOT_OLD_PWA_REPLAY',
+  'PRIVILEGED_FUNCTION_MCP_DR_WRITERS_NOT_ASSESSED',
+  'READ_ONLY_NO_E2EE_WRITER_FLOOR_OR_ACTIVATION',
+  'OWNER_READ_ONLY_COMPLETE',
+]);
+const ROW_FILE_RESOURCES=Object.freeze([
+  ...E2EE_LEGACY_FLOOR_PRIVATE_TABLES.map(tableId=>Object.freeze({
+    kind:'table',id:tableId,marker:'TABLE_'+tableId.toUpperCase(),
+  })),
+  Object.freeze({kind:'bucket',id:'task_images',marker:'BUCKET_TASK_IMAGES'}),
+]);
+const ROW_FILE_DENY='Scratch row/file ACL markers incomplete or untrusted';
+function refuseRowFile(){throw Error(ROW_FILE_DENY);}
+
+/** A bounded aggregate report only; never a credential, attestation or release token. */
+export function classifyOwnerSharedScratchRowFileAclAudit(lines){
+  if(!Array.isArray(lines)||
+     lines.length!==ROW_FILE_FIXED.length+ROW_FILE_RESOURCES.length||
+     lines.some(line=>typeof line!=='string'||line.length>170||
+       !/^MOSAIC_E2EE_ROW_FILE_ACL_AUDIT_[A-Z0-9_]+$/.test(line))||
+     new Set(lines).size!==lines.length)refuseRowFile();
+  const seen=new Set(lines);
+  const expected=new Set(ROW_FILE_FIXED.map(code=>ROW_FILE_PREFIX+code));
+  const observations=ROW_FILE_RESOURCES.map(resource=>{
+    const prefix=ROW_FILE_PREFIX+resource.marker+'_TOTAL_';
+    const candidates=lines.filter(line=>line.startsWith(prefix));
+    if(candidates.length!==1)refuseRowFile();
+    const match=/^TOTAL_(0|[1-9][0-9]*)_MUTABLE_(0|[1-9][0-9]*)_UNKNOWN_(0|[1-9][0-9]*)_PASS$/
+      .exec(candidates[0].slice((ROW_FILE_PREFIX+resource.marker+'_').length));
+    if(!match)refuseRowFile();
+    const [total,mutable,unknown]=match.slice(1).map(Number);
+    if(total>100||mutable>total||unknown>total)refuseRowFile();
+    expected.add(candidates[0]);
+    return Object.freeze({
+      kind:resource.kind,id:resource.id,total,mutable,unknown,
+    });
+  });
+  if(expected.size!==seen.size||[...seen].some(line=>!expected.has(line)))
+    refuseRowFile();
+  return Object.freeze({
+    status:'OWNER_SHARED_ROW_FILE_MARKERS_ONLY_NOT_HOST_ATTESTED',
+    projectId:'6b00671500279e901846',databaseId:'life_tracker',
+    scannedResources:Object.freeze(observations),
+    aggregateItems:observations.reduce((sum,x)=>sum+x.total,0),
+    allSevenInventoriesEmpty:observations.every(x=>x.total===0),
+    anyMutableAcl:observations.some(x=>x.mutable>0),
+    anyUnknownAcl:observations.some(x=>x.unknown>0),
+    nonSerializableSnapshot:true,
+    oldPwaReplayAssessed:false,
+    privilegedFunctionMcpDrAssessed:false,
+    writerFloorVerified:false,
+    activationAuthorized:false,
+  });
+}
