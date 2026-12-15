@@ -68,6 +68,8 @@ function rowValid(row,owner,record){
 /**
  * Each invocation rechecks exact project, allowlist and a REQUIRED completed
  * MFA session verification capability. There is no permissive fallback.
+ * Strict literal boolean true is required from every injected trusted MFA
+ * gate; truthy objects/status payloads are NEVER authenticated receipts.
  * An explicit opt-in flag defaults OFF, and NO live Function dispatches here.
  * A v2 private owner route is not an alternative to sharing/chat authorization.
  */
@@ -82,7 +84,7 @@ async function handleProspectiveOwnerV2Put(db,callerId,payload,sessionJwt,
   const allowed=(process.env.MOSAIC_E2EE_OWNER_V2_ALLOWED_OWNER_IDS||'')
     .split(',').map(s=>s.trim()).filter(Boolean);
   if(!allowed.includes(callerId))return denied(403);
-  if(typeof verifySession!=='function'||!await verifySession(callerId,sessionJwt))
+  if(typeof verifySession!=='function'||(await verifySession(callerId,sessionJwt))!==true)
     return denied(401);
   // No hidden future options, inherited action, or alternate transport.
   if(Object.keys(payload).length!==5||
@@ -101,7 +103,7 @@ async function handleProspectiveOwnerV2Put(db,callerId,payload,sessionJwt,
     return denied(409);
   // A revoked MFA session between the entry gate and root read must not
   // authorize staging a new ciphertext row.
-  if(!await verifySession(callerId,sessionJwt))return denied(401);
+  if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
   const now=new Date().toISOString();
   const envelope=JSON.stringify(record.envelope),routing=JSON.stringify(record.routing);
   const data={
@@ -122,7 +124,7 @@ async function handleProspectiveOwnerV2Put(db,callerId,payload,sessionJwt,
       // This DOES NOT roll back the row or prove atomic backend fencing.
       if(!await rootReady(db,callerId,record.envelope.kid,payload.expectedGeneration))
         return denied(409);
-      if(!await verifySession(callerId,sessionJwt))return denied(401);
+      if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
       return response(200,{ok:true,status:'created',revision:record.envelope.revision});
     }catch(e){if(Number(e?.code)!==409)throw e;}
   }
@@ -137,14 +139,14 @@ async function handleProspectiveOwnerV2Put(db,callerId,payload,sessionJwt,
     if(saved.envelope!==envelope||saved.routing_json!==routing||
        !await rootReady(db,callerId,record.envelope.kid,payload.expectedGeneration))
       return denied(409);
-    if(!await verifySession(callerId,sessionJwt))return denied(401);
+    if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
     return response(200,{ok:true,status:'duplicate',revision:saved.revision});
   }
   if(payload.expectedRevision===null||
      saved.revision!==payload.expectedRevision)return denied(409);
   if(!await rootReady(db,callerId,record.envelope.kid,payload.expectedGeneration))
     return denied(409);
-  if(!await verifySession(callerId,sessionJwt))return denied(401);
+  if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
   const result=await db.updateRows({
     databaseId:DATABASE,tableId:TABLE,
     queries:[
@@ -161,7 +163,7 @@ async function handleProspectiveOwnerV2Put(db,callerId,payload,sessionJwt,
     // This still cannot prevent overlapping competing root transactions.
     if(!await rootReady(db,callerId,record.envelope.kid,payload.expectedGeneration))
       return denied(409);
-    if(!await verifySession(callerId,sessionJwt))return denied(401);
+    if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
     return response(200,{ok:true,status:'updated',revision:record.envelope.revision});
   }
   if(result?.total>1)throw new Error('Unsafe multi-row owner CAS; abort');
@@ -181,7 +183,7 @@ async function handleProspectiveOwnerV2Get(db,callerId,payload,sessionJwt,verify
   const allowed=(process.env.MOSAIC_E2EE_OWNER_V2_ALLOWED_OWNER_IDS||'')
     .split(',').map(x=>x.trim()).filter(Boolean);
   if(!allowed.includes(callerId))return denied(403);
-  if(typeof verifySession!=='function'||!await verifySession(callerId,sessionJwt))
+  if(typeof verifySession!=='function'||(await verifySession(callerId,sessionJwt))!==true)
     return denied(401);
   const selector=['operation','rowId','collection','expectedKeyId','expectedGeneration','expectedOpId'];
   if(Object.keys(payload).length!==selector.length||
@@ -229,7 +231,7 @@ async function handleProspectiveOwnerV2Get(db,callerId,payload,sessionJwt,verify
   // The ciphertext must not be released after an MFA/session expiration while
   // awaiting the remote row/root read. Like SCAN, this is a second check, not
   // an atomic session+root snapshot or an alternative device trust proof.
-  if(!await verifySession(callerId,sessionJwt))return denied(401);
+  if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
   // Mirror the authenticated request and validated server row metadata;
   // never claim remote atomic root fencing or client-side queue ack.
   return response(200,{ok:true,record,opId:row.op_id,
@@ -322,7 +324,7 @@ async function handleProspectiveOwnerV2Scan(
      !Number.isSafeInteger(payload.limit)||payload.limit<1||payload.limit>SCAN_MAX||
      !(payload.cursor===null||typeof payload.cursor==='string'&&SCAN_ROW.test(payload.cursor)))
     return denied(400);
-  if(!await verifySession(callerId,sessionJwt))return denied(401);
+  if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
   if(!await rootReady(db,callerId,payload.expectedKeyId,payload.expectedGeneration))
     return denied(409);
   try{
@@ -355,7 +357,7 @@ async function handleProspectiveOwnerV2Scan(
     }
     if(!await rootReady(db,callerId,payload.expectedKeyId,payload.expectedGeneration))
       return denied(409);
-    if(!await verifySession(callerId,sessionJwt))return denied(401);
+    if((await verifySession(callerId,sessionJwt))!==true)return denied(401);
     return response(200,{
       ok:true,rows,
       nextCursor:rows.length===payload.limit?rows.at(-1).rowId:null,
