@@ -176,3 +176,20 @@ Production DR policies. E2EE-encrypted-owner restore requires a separate
 target-pinned signed operator with owner epoch, ciphertext and backup
 compatibility checks, independent approval, and actual hosted negative
 replay/restore tests. E2EE remains NO-GO.
+
+
+### Offline evidence classification, not authorization
+
+`classifyOwnerSharedScratchSyntheticLegacyDenial` in
+`scripts/e2ee-scratch-legacy-acl-audit-receipt.mjs` strictly accepts only the
+**19 expected synthetic owner-reported diagnostic markers**, including the
+seven exact 401/403-and-absent result markers and all explicit limitations. It
+rejects missing/duplicate/foreign/contradictory or elevated `PASS` claims.
+Returned immutable classification always sets
+`independentHostAttestationVerified:false`,
+`installedOldPwaReplayVerified:false`,
+`privilegedFunctionMcpDrVerified:false`,
+`writerFloorVerified:false`, and `activationAuthorized:false`.
+These are user-supplied text markers; the helper neither verifies a signed
+receipt nor performs a protected host, network, database or Function call.
+No runtime or release authorization may consume its output.

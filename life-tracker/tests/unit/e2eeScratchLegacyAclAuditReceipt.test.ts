@@ -1,6 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {classifyOwnerSharedScratchAclAudit,
-  classifyOwnerSharedScratchRowFileAclAudit} from
+  classifyOwnerSharedScratchRowFileAclAudit,
+  classifyOwnerSharedScratchSyntheticLegacyDenial} from
   '../../scripts/e2ee-scratch-legacy-acl-audit-receipt.mjs';
 const P='MOSAIC_E2EE_ACL_AUDIT_';
 const tableNames=[
@@ -166,5 +167,93 @@ describe('owner-shared Scratch row/file permissions markers (NO activation autho
     const reordered=[...emptyRowFile].reverse();
     expect(classifyOwnerSharedScratchRowFileAclAudit(reordered))
       .toMatchObject({allSevenInventoriesEmpty:true,activationAuthorized:false});
+  });
+});
+
+
+const SYNTHETIC_P='MOSAIC_E2EE_SYNTHETIC_LEGACY_DENIAL_';
+const syntheticFixed=[
+  'OWNER_EXACT_PRIVATE_MAIN_CI_SOURCE_SYNTHETIC_ONLY_PASS',
+  'OWNER_ROOT_AND_INSTALLED_PIN_PASS',
+  'ORIGINAL_SIGNED_V1_M2_AND_BACKUP_PASS',
+  'INSTALLED_2_6_2_API_COUNT_1_PASS',
+  'PUBLIC_API_VERSION_2_6_2_PASS',
+  'SEVEN_GRANTS_CLOSED_AND_EMPTY_PASS',
+  'EXISTING_MFA_SYNTHETIC_ADMIN_JWT_PASS',
+  'SEVEN_JWT_CLIENT_CREATE_DENIALS_ZERO_RESIDUE_PASS',
+  'NOT_AN_INSTALLED_PWA_OR_INTERACTIVE_MFA_TEST',
+  'FUNCTION_MCP_DR_AND_PER_OWNER_EPOCH_NOT_TESTED',
+  'NO_E2EE_WRITER_FLOOR_OR_ACTIVATION',
+  'OWNER_SYNTHETIC_DENIAL_COMPLETE',
+].map(s=>SYNTHETIC_P+s);
+const syntheticResources=[...tableNames.map(s=>'TABLE_'+s),
+  'BUCKET_TASK_IMAGES'];
+const syntheticMarkers=[
+  ...syntheticFixed,
+  ...syntheticResources.map(s=>SYNTHETIC_P+s+
+    '_CLIENT_CREATE_DENIED_ABSENT_PASS'),
+];
+
+describe('owner-shared synthetic JWT direct-CREATE denial markers (not proof)',()=>{
+  it('accepts the exact seven-denial zero-residue report without overclaiming a writer floor',()=>{
+    const result=classifyOwnerSharedScratchSyntheticLegacyDenial(syntheticMarkers);
+    expect(result).toMatchObject({
+      status:'OWNER_SHARED_SYNTHETIC_JWT_MARKERS_NOT_HOST_ATTESTED',
+      projectId:'6b00671500279e901846',
+      expectedResourceCount:7,
+      directCreateDenialsReported:7,zeroResidueReported:true,
+      tokenKind:'ADMIN_ISSUED_SHORT_LIVED_USER_JWT',
+      independentHostAttestationVerified:false,
+      interactiveMfaLoginVerified:false,
+      installedOldPwaReplayVerified:false,
+      historicalUpdateDeleteVerified:false,
+      privilegedFunctionMcpDrVerified:false,
+      ownerEpochWriterFloorVerified:false,
+      normalUnencryptedAccountCompatibilityVerified:false,
+      writerFloorVerified:false,
+      activationAuthorized:false,
+    });
+    expect(result.scopedResources).toEqual([
+      'tasks','categories','diary','bucket_list_items',
+      'bucket_task_links','settings','task_images',
+    ]);
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(Object.isFrozen(result.scopedResources)).toBe(true);
+    expect(classifyOwnerSharedScratchSyntheticLegacyDenial([
+      ...syntheticMarkers].reverse())).toEqual(result);
+  });
+
+  it('fails closed on any missing, forged, blocked or elevated claim',()=>{
+    const first=syntheticMarkers[0];
+    const replaced=(a:string,b:string)=>syntheticMarkers.map(s=>
+      s===SYNTHETIC_P+a?SYNTHETIC_P+b:s);
+    const wrong=[
+      syntheticMarkers.slice(0,-1),
+      [...syntheticMarkers,first],
+      [...syntheticMarkers,SYNTHETIC_P+'OWNER_BLOCKED_ROOT_BLOCKED'],
+      replaced('INSTALLED_2_6_2_API_COUNT_1_PASS',
+        'INSTALLED_2_6_2_API_COUNT_2_PASS'),
+      replaced('TABLE_TASKS_CLIENT_CREATE_DENIED_ABSENT_PASS',
+        'TABLE_TASKS_CLIENT_CREATE_SUCCEEDED_PASS'),
+      replaced('BUCKET_TASK_IMAGES_CLIENT_CREATE_DENIED_ABSENT_PASS',
+        'BUCKET_PROFILE_IMAGES_CLIENT_CREATE_DENIED_ABSENT_PASS'),
+      replaced('SEVEN_JWT_CLIENT_CREATE_DENIALS_ZERO_RESIDUE_PASS',
+        'SEVEN_JWT_CLIENT_CREATE_DENIALS_ONE_RESIDUE_PASS'),
+      replaced('NOT_AN_INSTALLED_PWA_OR_INTERACTIVE_MFA_TEST',
+        'INSTALLED_PWA_AND_INTERACTIVE_MFA_VERIFIED'),
+      replaced('FUNCTION_MCP_DR_AND_PER_OWNER_EPOCH_NOT_TESTED',
+        'FUNCTION_MCP_DR_AND_PER_OWNER_EPOCH_VERIFIED'),
+      replaced('NO_E2EE_WRITER_FLOOR_OR_ACTIVATION',
+        'E2EE_WRITER_FLOOR_AND_ACTIVATION_READY'),
+      [...syntheticMarkers,'MOSAIC_E2EE_SYNTHETIC_LEGACY_DENIAL_KEY=SECRET'],
+      syntheticMarkers.map(s=>s.replace('OWNER_ROOT_AND_INSTALLED_PIN',
+        'OWNER_FOREIGN_PRODUCTION_PIN')),
+    ];
+    for(const report of wrong)
+      expect(()=>classifyOwnerSharedScratchSyntheticLegacyDenial(report))
+        .toThrow('incomplete or untrusted');
+    for(const bad of [null,{},undefined,'pass',[]])
+      expect(()=>classifyOwnerSharedScratchSyntheticLegacyDenial(bad))
+        .toThrow('incomplete or untrusted');
   });
 });
