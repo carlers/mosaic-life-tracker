@@ -72,7 +72,7 @@ export async function createScratchRootSigningDevice(deviceId:string):Promise<Ro
   if(!DEVICE.test(deviceId))invalid();
   const pair=await crypto.subtle.generateKey(
     {name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
-  if(!(pair instanceof Object)||!('privateKey' in pair)||
+  if(!pair||typeof pair!=='object'||!('privateKey' in pair)||
      pair.privateKey.extractable!==false||pair.privateKey.type!=='private'||
      pair.privateKey.algorithm.name!=='ECDSA')invalid();
   const jwk=await crypto.subtle.exportKey('jwk',pair.publicKey);
