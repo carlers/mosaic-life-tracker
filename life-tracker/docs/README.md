@@ -9,6 +9,7 @@ behind a completed promotion.
 
 Operator-controlled optional features: [Operational feature controls](FEATURE_CONTROLS.md).
 Build capability and personal social mode: [Capability profiles](CAPABILITY_PROFILES.md).
+Isolated E2EE Scratch inactive v2 Function source: [byte-pinned signed M2 legacy barrier and nine UNWIRED modules](E2EE_INACTIVE_M2_V2_FUNCTION_BUNDLE.md) — source only, not deployed or activation-ready.
 Isolated E2EE Scratch M2 Function plugin acceptance: [live rehearsal checklist](E2EE_M2_PLUGIN_LIVE_REHEARSAL.md) — documentation-only source-identical test marker; never a Production rollout.
 E2EE B–E source reconciliation and browser messaging feasibility: [integration gate](E2EE_B_E_INTEGRATION_FEASIBILITY.md) — unselected protocol, dev divergence and protected release path.
 E2EE local-only encrypted legacy pending queue capsule: [recovery source checkpoint](E2EE_LOCAL_PENDING_RECOVERY.md) — not a historical installed-client export/restore or account cutover.
