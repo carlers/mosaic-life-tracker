@@ -7,7 +7,7 @@
  * Function variable change, backend write or E2EE activation.
  */
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {lstatSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const EXPECTED=Object.freeze({
@@ -41,8 +41,13 @@ export function verifySignedM2InactiveV2Bundle({rootDir}={}){
   let main='';
   for(const [name,want] of Object.entries(EXPECTED)){
     let b;
-    try{b=readFileSync(resolve(dir,name));}
-    catch{throw Error(BOUNDARY);}
+    try{
+      const path=resolve(dir,name);
+      const stat=lstatSync(path);
+      if(!stat.isFile()||stat.isSymbolicLink()||stat.nlink!==1)
+        throw Error(BOUNDARY);
+      b=readFileSync(path);
+    }catch{throw Error(BOUNDARY);}
     if(b.length<1||b.length>200000||gitBlob(b)!==want)throw Error(BOUNDARY);
     if(name==='main.js')main=b.toString('utf8');
   }
@@ -53,8 +58,6 @@ export function verifySignedM2InactiveV2Bundle({rootDir}={}){
      !main.includes("require('./e2ee-legacy-function-fence')")||
      candidates.some(n=>main.includes(n.slice(0,-3))))
     throw Error(BOUNDARY);
-  const signed=requireNothingButPins();
-  if(signed!==true)throw Error(BOUNDARY);
   return Object.freeze({
     status:'SIGNED_M2_DISPATCHER_V2_MODULES_UNWIRED_SOURCE_ONLY',
     tableProject:'6b00671500279e901846',
@@ -67,8 +70,4 @@ export function verifySignedM2InactiveV2Bundle({rootDir}={}){
     serverOwnerEpochAuthorityVerified:false,
     writerFloorVerified:false,
   });
-}
-function requireNothingButPins(){
-  // No import or require of a candidate module occurs inside this verifier.
-  return true;
 }

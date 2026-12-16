@@ -1,5 +1,5 @@
 import {beforeEach,afterEach,describe,it,expect} from 'vitest';
-import {mkdtempSync,mkdirSync,rmSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,rmSync,readFileSync,writeFileSync,copyFileSync,renameSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {verifySignedM2InactiveV2Bundle} from
@@ -67,6 +67,15 @@ describe('exact signed M2 dispatcher with nine v2 modules UNWIRED (no backend IO
     expect(()=>verifySignedM2InactiveV2Bundle({rootDir:temp}))
       .toThrow(denied);
   });
+  it('refuses a symlink to valid byte-identical candidate code',()=>{
+    const name='e2ee-owner-v2-candidate.js';
+    const path=join(dir,name),backup=join(dir,'valid-candidate-backup');
+    renameSync(path,backup);
+    symlinkSync(backup,path);
+    expect(()=>verifySignedM2InactiveV2Bundle({rootDir:temp}))
+      .toThrow(denied);
+  });
+
   it('rejects incomplete caller paths, old draft dispatcher or independent activation claims',()=>{
     for(const opt of [undefined,{}, {rootDir:''}, {rootDir:null},
       {rootDir:123},{rootDir:[]}]) {
