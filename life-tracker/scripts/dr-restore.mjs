@@ -25,6 +25,21 @@ import {
 
 const DEFAULT_ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
 
+// The historical mosaic-dr/v1 snapshot contains plaintext owner fields.
+// The isolated Oracle E2EE Scratch project has a separate signed/MFA security
+// experiment; accepting a legacy restore here would bypass its writer model.
+// This is an unconditional, exact-project CLI/preflight deny. It cannot be
+// waived by --verify-only or an environment variable. A future encrypted
+// restore requires an independently reviewed and source-pinned operator.
+const ISOLATED_E2EE_SCRATCH_PROJECT = '6b00671500279e901846';
+export function assertLegacyDrRestoreTargetAllowed(targetProjectId) {
+  if (targetProjectId === ISOLATED_E2EE_SCRATCH_PROJECT) {
+    throw new Error(
+      'Legacy DR restore and verification disabled for isolated E2EE Scratch'
+    );
+  }
+}
+
 function sortObject(value) {
   if (Array.isArray(value)) return value.map(sortObject);
   if (!value || typeof value !== 'object') return value;
@@ -73,6 +88,7 @@ export function parseArgs(argv) {
     throw new Error('Missing --target-project <projectId>');
   }
   if (!args.endpoint) throw new Error('Missing target Appwrite endpoint');
+  assertLegacyDrRestoreTargetAllowed(args.targetProject);
   return args;
 }
 
@@ -384,6 +400,7 @@ export async function assertSafeTarget({
   sourceProjectId,
   clients,
 }) {
+  assertLegacyDrRestoreTargetAllowed(targetProjectId);
   if (targetProjectId === sourceProjectId) {
     throw new Error('Refusing to restore a snapshot into its source project');
   }
